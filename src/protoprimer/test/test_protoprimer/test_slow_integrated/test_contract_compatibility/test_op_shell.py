@@ -7,6 +7,10 @@ import subprocess
 from pathlib import Path
 
 from local_repo.sub_proc_util import get_command_output
+from local_test.script_helper import (
+    script_args,
+    venv_pip_name,
+)
 from local_test.case_condition import requires_posix
 from local_test.fat_mocked_helper import run_primer_main
 from local_test.integrated_helper import (
@@ -60,12 +64,14 @@ def test_shell_requires_boot_first(tmp_path: Path):
     # `venv` was never created (`boot` was never run):
 
     sub_proc = subprocess.run(
-        [
-            str(proto_kernel_abs_path),
-            _ExecOperation.op_shell.value,
-            _SyntaxArg.arg_c,
-            "echo should_not_run",
-        ],
+        script_args(
+            [
+                str(proto_kernel_abs_path),
+                _ExecOperation.op_shell.value,
+                _SyntaxArg.arg_c,
+                "echo should_not_run",
+            ]
+        ),
         capture_output=True,
         text=True,
     )
@@ -164,7 +170,7 @@ def test_shell_does_not_reinstall_dependencies(tmp_path: Path):
     # Bootstrap the env before running `shell` - it assumes `venv` already exists:
     run_primer_main([str(proto_kernel_abs_path)])
 
-    venv_pip: str = str(ref_root_abs_path / _ConfConstEnv.default_dir_rel_path_venv / "bin" / _ConfConstGeneral.name_pip_package)
+    venv_pip: str = str(ref_root_abs_path / _ConfConstEnv.default_dir_rel_path_venv / _ConfConstGeneral.file_rel_path_venv_bin / venv_pip_name())
     pip_freeze_output_install = get_command_output(f"{venv_pip} freeze")
     package_version_install = extract_package_version(pip_freeze_output_install, package_name)
     assert f"{package_name}==5.7.4" in pip_freeze_output_install

@@ -123,6 +123,8 @@ def fat_mock_wrapper(
     with ExitStack() as exit_stack:
         exit_stack.enter_context(patch("shutil.which", side_effect=mock_shutil_which_python))
         exit_stack.enter_context(patch(f"{primer_kernel.__name__}._import_proto_module", side_effect=_mock_import_proto_module))
+        # `exec` is simulated: pin the POSIX branch of `_switch_python` (the Windows one runs a real child process):
+        exit_stack.enter_context(patch.object(_ConfConstGeneral, "is_os_windows", False))
         exit_stack.enter_context(patch("sys.exit", side_effect=_mock_exit))
         exit_stack.enter_context(patch("os.execv", side_effect=_mock_execv))
         exit_stack.enter_context(patch("os.execve", side_effect=_mock_execve))
@@ -187,7 +189,8 @@ def run_primer_main(
         _run_primer_main_in_mock_env(cli_args)
     else:
         subprocess.run(
-            args=cli_args,
+            # No shebang on Windows: run the script via `python` (see `TODO_50_98_96_87.support_windows.md`):
+            args=[sys.executable, *cli_args] if _ConfConstGeneral.is_os_windows else cli_args,
             check=True,
         )
 

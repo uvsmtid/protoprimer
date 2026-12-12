@@ -13,6 +13,7 @@ import pathlib
 import stat
 import subprocess
 
+from local_test.script_helper import script_args
 from local_test.fat_mocked_helper import run_primer_main
 from local_test.integrated_helper import (
     create_plain_proto_kernel,
@@ -101,7 +102,7 @@ def _generate_and_run_entry_script(
     entry_script_abs_path.chmod(entry_script_abs_path.stat().st_mode | stat.S_IEXEC)
 
     return subprocess.run(
-        [str(entry_script_abs_path)],
+        script_args([str(entry_script_abs_path)]),
         cwd=str(ref_root_abs_path),
         capture_output=True,
         text=True,
