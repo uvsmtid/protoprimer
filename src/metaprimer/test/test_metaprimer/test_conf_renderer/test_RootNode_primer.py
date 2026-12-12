@@ -45,7 +45,7 @@ leap_primer = (
         {_TermColor.config_comment.value}# the derived abs path is the base path for all the configured relative paths (except for this field itself, obviously).{_TermColor.reset_style.value}
         "ref_root_dir_rel_path": "../..",
         \n\
-        {_TermColor.config_comment.value}# Field `global_conf_dir_rel_path` points to the global config dir (as opposed to local config dir `local_conf_symlink_rel_path`).{_TermColor.reset_style.value}
+        {_TermColor.config_comment.value}# Field `global_conf_dir_rel_path` points to the global config dir (as opposed to local config dir `local_conf_pointer_rel_path`).{_TermColor.reset_style.value}
         {_TermColor.config_comment.value}# The path is relative to the `ref_root` dir specified in the `ref_root_dir_rel_path` field.{_TermColor.reset_style.value}
         {_TermColor.config_comment.value}# See `state_global_conf_dir_abs_path_inited` in `leap_derived` -{_TermColor.reset_style.value}
         {_TermColor.config_comment.value}# normally, the resolved global config dir contains all other global client config files.{_TermColor.reset_style.value}
@@ -83,7 +83,7 @@ leap_primer = (
         {_TermColor.config_missing.value}# the derived abs path is the base path for all the configured relative paths (except for this field itself, obviously).{_TermColor.reset_style.value}
         {_TermColor.config_missing.value}# "ref_root_dir_rel_path": None,{_TermColor.reset_style.value}
         \n\
-        {_TermColor.config_missing.value}# Field `global_conf_dir_rel_path` points to the global config dir (as opposed to local config dir `local_conf_symlink_rel_path`).{_TermColor.reset_style.value}
+        {_TermColor.config_missing.value}# Field `global_conf_dir_rel_path` points to the global config dir (as opposed to local config dir `local_conf_pointer_rel_path`).{_TermColor.reset_style.value}
         {_TermColor.config_missing.value}# The path is relative to the `ref_root` dir specified in the `ref_root_dir_rel_path` field.{_TermColor.reset_style.value}
         {_TermColor.config_missing.value}# See `state_global_conf_dir_abs_path_inited` in `leap_derived` -{_TermColor.reset_style.value}
         {_TermColor.config_missing.value}# normally, the resolved global config dir contains all other global client config files.{_TermColor.reset_style.value}

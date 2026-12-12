@@ -273,7 +273,7 @@ def create_conf_client_file(
 
     client_conf_data = {
         ConfField.field_required_python_version.value: test_python_version,
-        ConfField.field_local_conf_symlink_rel_path.value: _ConfConstClient.default_dir_rel_path_leap_env_link_name,
+        ConfField.field_local_conf_pointer_rel_path.value: _ConfConstClient.default_dir_rel_path_leap_env_link_name,
         ConfField.field_project_descriptors.value: [
             {
                 ConfField.field_build_root_dir_rel_path.value: str(project_dir_rel_path),
@@ -557,3 +557,20 @@ def create_two_envs_shape_with_env_selector(
     )
 
     return two_envs_shape
+
+
+def write_env_pointer(
+    env_pointer_abs_path: Path,
+    env_dir_rel_path: str,
+) -> None:
+    """
+    Persist the env as `local_env_pointer` does: a file with a single line (path to the env dir relative to `ref_root`).
+    """
+    env_pointer_abs_path.write_text(f"{env_dir_rel_path}\n", encoding="utf-8")
+
+
+def read_env_pointer(
+    env_pointer_abs_path: Path,
+) -> str:
+    assert env_pointer_abs_path.is_file() and not env_pointer_abs_path.is_symlink()
+    return env_pointer_abs_path.read_text(encoding="utf-8").strip()
