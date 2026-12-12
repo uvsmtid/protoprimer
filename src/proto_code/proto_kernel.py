@@ -1082,7 +1082,7 @@ class _ShellType(enum.Enum):
 
 class _TargetPlatform(enum.Enum):
     """
-    Platforms targeted by the CI grid: TODO_50_98_96_87.support_windows.md
+    FT_03_31_63_70.environment_selection.md
     """
 
     # (name, is_posix):
@@ -1409,8 +1409,6 @@ def _get_shell_driver(
     shell_driver_type: type[_ShellDriverBase]
 
     if shell_abs_path is None:
-        # TODO: TODO_50_98_96_87.support_windows.md:
-        # TODO: How will it work on Windows without POSIX shell?
         shell_abs_path = "/bin/sh"
         _logger.warning(f"env var `{var_shell}` is not set - assuming [{shell_abs_path}] as default")
         shell_driver_type = _ShellDriverSh
@@ -1422,7 +1420,7 @@ def _get_shell_driver(
         shell_driver_type = _ShellDriverSh
     else:
         raise ValueError(f"env var `{var_shell}` has unknown value [{shell_abs_path}]")
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     shell_env_vars = os.environ.copy()
     _remove_protoprimer_env_vars(shell_env_vars)
     return shell_driver_type(
@@ -1431,7 +1429,7 @@ def _get_shell_driver(
         cache_dir_abs_path=cache_dir_abs_path,
         activate_venv=activate_venv,
     )
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 
 ########################################################################################################################
 
@@ -1443,12 +1441,17 @@ class _ConfConstGeneral:
 
     name_protoprimer_site_link = "https://protoprimer.readthedocs.io/"
 
+    # Text files are UTF-8 with LF on every platform (the defaults depend on the platform):
+    encoding_text = "utf-8"
+
+    text_eol = "\n"
+
     # Concept name of the FT_90_65_67_62.proto_code.md:
     name_proto_code = "proto_code"
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     # The main module of the `protoprimer` package (this file):
     name_primer_kernel_module = "primer_kernel"
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     # The default name of for the client own copy of `name_primer_kernel_module` module.
     # It is a different name from `name_primer_kernel_module` to avoid name clash.
     default_proto_kernel_module = "proto_kernel"
@@ -1467,9 +1470,9 @@ class _ConfConstGeneral:
     name_uv_package = "uv"
 
     curr_dir_rel_path = "."
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
-    module_func_separator = ":"
 
+    module_func_separator = ":"
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     # FT_21_75_54_18.instant_scenario.md:
     # If `--main_func` is this (empty), run `_proto_main`.
     default_proto_main = ""
@@ -3571,6 +3574,17 @@ def _create_symlink_to_dir(
     )
 ########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 
+def _remove_symlink_to_dir(
+    symlink_abs_path: str,
+) -> None:
+    if _ConfConstGeneral.is_os_windows:
+        # TODO: TODO_50_98_96_87.support_windows.md:
+        #       A dir symlink is removed like a dir on Windows (`os.remove` may fail on it):
+        os.rmdir(symlink_abs_path)
+    else:
+        os.remove(symlink_abs_path)
+
+
 # noinspection PyPep8Naming
 @_conditional_factory
 class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[str]):
@@ -3581,7 +3595,7 @@ class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[s
 
     FT_03_31_63_70.environment_selection.md
     """
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     _parent_states = staticmethod(
         lambda: [
             _EnvState.state_ref_root_dir_abs_path_inited.name,
@@ -3591,7 +3605,7 @@ class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[s
         ]
     )
     _state_name = staticmethod(lambda: _EnvState.state_local_conf_dir_abs_path_inited.name)
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     def _eval_state_once(self) -> _ValueType:
 
         state_ref_root_dir_abs_path_inited: str = self.eval_parent_state(_EnvState.state_ref_root_dir_abs_path_inited.name)
@@ -3602,7 +3616,7 @@ class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[s
             state_ref_root_dir_abs_path_inited,
             state_client_conf_file_data_loaded,
         )
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
         if state_selected_env_dir_rel_path_inited is not None:
             return self._eval_env_dir_abs_path(
                 state_ref_root_dir_abs_path_inited,
@@ -3614,7 +3628,7 @@ class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[s
         if symlink_abs_path is not None and os.path.lexists(symlink_abs_path):
             _validate_symlink_to_dir(symlink_abs_path)
             return _resolve_symlink_dir_abs_path(symlink_abs_path)
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
         # Nothing is persisted - fall back to the default:
         field_default_env_dir_rel_path: str | None = state_client_conf_file_data_loaded.get(ConfField.field_default_env_dir_rel_path.value, None)
         if field_default_env_dir_rel_path is None:
@@ -3631,7 +3645,7 @@ class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[s
             ),
             symlink_abs_path,
         )
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     def _eval_env_dir_abs_path(
         self,
         ref_root_dir_abs_path: str,
@@ -3639,7 +3653,7 @@ class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[s
         symlink_abs_path: str | None,
     ) -> str:
         raise NotImplementedError()
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     @staticmethod
     def _compose_selected_env_dir_abs_path(
         ref_root_dir_abs_path: str,
@@ -3652,7 +3666,7 @@ class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[s
             )
         )
 
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 # noinspection PyPep8Naming
 @_conditional_factory
 class _Node_state_local_conf_dir_abs_path_inited_read(_BaseNode_state_local_conf_dir_abs_path_inited):
@@ -3660,7 +3674,7 @@ class _Node_state_local_conf_dir_abs_path_inited_read(_BaseNode_state_local_conf
     Used by all `_ExecOperation`-s which only read the persisted env (never create the symlink):
     a mismatch between the persisted and the selected env is a failure.
     """
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     _creates_symlink_if_missing: bool = False
 
     def _eval_env_dir_abs_path(
@@ -3734,8 +3748,7 @@ class _Node_state_local_conf_dir_abs_path_inited_reset(_BaseNode_state_local_con
                 conf_dir_path = os.path.normpath(os.readlink(symlink_abs_path))
                 if conf_dir_path != expected_conf_dir_path:
                     _logger.info(f"overwriting symlink [{symlink_abs_path}] target [{conf_dir_path}] with [{expected_conf_dir_path}]")
-                    # TODO: TODO_50_98_96_87.support_windows.md: removing a dir symlink may need `os.rmdir` on Windows:
-                    os.remove(symlink_abs_path)
+                    _remove_symlink_to_dir(symlink_abs_path)
                     _create_symlink_to_dir(symlink_abs_path, expected_conf_dir_path)
             elif os.path.lexists(symlink_abs_path):
                 # Never delete a real file/dir:
@@ -6448,7 +6461,7 @@ def _get_shell_command_line(arg_list: list[str]):
 
 
 def _read_json_file(file_path: str) -> dict:
-    with open(file_path, "r", encoding="utf-8") as file_obj:
+    with open(file_path, "r", encoding=_ConfConstGeneral.encoding_text) as file_obj:
         return json.load(file_obj)
 ########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 
@@ -6456,7 +6469,7 @@ def _write_json_file(
     file_path: str,
     file_data: dict,
 ) -> None:
-    with open(file_path, "w", encoding="utf-8") as file_obj:
+    with open(file_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as file_obj:
         json.dump(
             file_data,
             file_obj,
@@ -6466,7 +6479,7 @@ def _write_json_file(
 
 
 def _read_text_file(file_path: str) -> str:
-    with open(file_path, "r", encoding="utf-8") as file_obj:
+    with open(file_path, "r", encoding=_ConfConstGeneral.encoding_text) as file_obj:
         return file_obj.read()
 
 
@@ -6474,7 +6487,7 @@ def _write_text_file(
     file_path: str,
     file_data: str,
 ) -> None:
-    with open(file_path, "w", encoding="utf-8") as file_obj:
+    with open(file_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as file_obj:
         file_obj.write(file_data)
 ########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 
@@ -6935,10 +6948,12 @@ def _generate_entry_script_content(
         )
         env_vars_lines = textwrap.indent(env_vars_lines, "    ")
 
+    # The script is versioned and shared across platforms: `/` also works on Windows (and `\` would be an escape in a string literal):
     proto_kernel_rel_path = os.path.relpath(
         proto_kernel_abs_path,
         os.path.dirname(entry_script_abs_path),
     )
+    proto_kernel_rel_path = pathlib.PurePath(proto_kernel_rel_path).as_posix()
 
     # FT_56_85_65_41.generated_boilerplate.md:
     # Built as a list of lines to survive stamped boilerplate lines.

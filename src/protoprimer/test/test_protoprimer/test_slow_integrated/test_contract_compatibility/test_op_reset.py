@@ -4,6 +4,7 @@ import pathlib
 from local_repo.sub_proc_util import (
     get_command_output,
 )
+from local_test.script_helper import venv_pip_name
 from local_test.fat_mocked_helper import run_primer_main
 from local_test.integrated_helper import (
     create_conf_client_file,
@@ -96,7 +97,7 @@ def test_op_reset(tmp_path: pathlib.Path):
 
     # then:
 
-    venv_pip: str = str(ref_root_abs_path / _ConfConstEnv.default_dir_rel_path_venv / "bin" / _ConfConstGeneral.name_pip_package)
+    venv_pip: str = str(ref_root_abs_path / _ConfConstEnv.default_dir_rel_path_venv / _ConfConstGeneral.file_rel_path_venv_bin / venv_pip_name())
     pip_freeze_output_install = get_command_output(f"{venv_pip} freeze")
     package_version_install = extract_package_version(
         pip_freeze_output_install,

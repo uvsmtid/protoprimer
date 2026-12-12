@@ -1,4 +1,5 @@
 import subprocess
+import sys
 
 from sybil import Sybil
 from sybil.parsers.myst import CodeBlockParser, PythonCodeBlockParser, SkipParser
@@ -62,7 +63,7 @@ def pytest_collection_modifyitems(items):
     items[:] = [next(ordered_items) if item.path.name in TUTORIAL_PAGES else item for item in items]
 
 
-pytest_collect_file = Sybil(
+_sybil_collect_file = Sybil(
     parsers=[
         PythonCodeBlockParser(),
         CodeBlockParser(language="shell", evaluator=evaluate_shell),
@@ -72,3 +73,10 @@ pytest_collect_file = Sybil(
     setup=load_shared_namespace,
     teardown=save_shared_namespace,
 ).pytest()
+
+
+def pytest_collect_file(file_path, parent):
+    # The tutorials document the POSIX workflow (their `shell` blocks run in a POSIX shell): TODO_50_98_96_87.support_windows.md
+    if sys.platform == "win32":
+        return None
+    return _sybil_collect_file(file_path, parent)

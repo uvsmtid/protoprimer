@@ -60,13 +60,15 @@ runs:
             run: |
                 $gitChanges = git status --porcelain
                 if ($gitChanges) {
+                    git diff --stat
+                    git diff | Select-Object -First 60
                     Write-Error "git has local changes:`n$gitChanges"
                     exit 1
                 }
             shell: pwsh
 
         # TODO: TODO_50_98_96_87.support_windows.md: "Test suite hardcodes POSIX path separators ...":
-        # only the platform-portable tests (`portable_tests.txt`) run here (eventually, the whole `pytest` should pass).
+        # the tests listed in `portable_tests.txt` run here (it is replaced by a plain `pytest` after the merge).
         -   name: run selected portable tests
             run: |
                 python ${{ github.workspace }}/cmd/report_coverage --subprocesses --tests_file "${{ github.action_path }}/portable_tests.txt" --lcov_file "${{ github.workspace }}/coverage.lcov"

@@ -2,6 +2,7 @@ import pathlib
 import stat
 import subprocess
 
+from local_test.script_helper import script_args
 from local_test.integrated_helper import (
     create_conf_client_file,
     create_conf_env_file,
@@ -70,8 +71,7 @@ def test_failure_on_import(tmp_path: pathlib.Path):
 
     # when:
     sub_proc = subprocess.run(
-        "./test_entry_script",
-        shell=True,
+        script_args(["./test_entry_script"]),
         text=True,
         capture_output=True,
     )
