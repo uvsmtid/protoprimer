@@ -293,13 +293,13 @@ def test_app_started_from_env_special(tmp_path: pathlib.Path):
     assert "Hello, world!" in sub_proc_start_app.stdout
 
 
-def test_app_started_with_symlink_to_env_special_but_config_to_env_common(
+def test_app_started_with_pointer_to_env_special_but_config_to_env_common(
     tmp_path: pathlib.Path,
 ):
     """
     *   Bootstrap with override `_SyntaxArg.arg_env` -> picks `special_env` as specified.
     *   Change config to use `_ConfConstClient.common_env_name` as default.
-    *   Start app -> still picks `special_env` as set by symlink.
+    *   Start app -> still picks `special_env` as set by the pointer file.
     """
 
     # given:

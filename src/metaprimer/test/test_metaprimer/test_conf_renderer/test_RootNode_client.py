@@ -22,7 +22,7 @@ def test_render_client_config_data_with_unused_fields():
     state_global_conf_file_abs_path_inited = "/abs/path/to/file.json"
 
     config_data = {
-        ConfField.field_local_conf_symlink_rel_path.value: "lconf",
+        ConfField.field_local_conf_pointer_rel_path.value: "lconf",
         ConfField.field_default_env_dir_rel_path.value: "dst/default_env",
         ConfField.field_env_selector_file_rel_path.value: "path/to/test_env_selector.py",
         ConfField.field_required_python_version.value: test_python_version,
@@ -45,19 +45,19 @@ leap_client = (
     \n\
     {{
         \n\
-        {_TermColor.config_comment.value}# Field `local_conf_symlink_rel_path` points to local config dir (as opposed to the global config dir `global_conf_dir_rel_path`).{_TermColor.reset_style.value}
+        {_TermColor.config_comment.value}# Field `local_conf_pointer_rel_path` points to local config dir (as opposed to the global config dir `global_conf_dir_rel_path`).{_TermColor.reset_style.value}
         {_TermColor.config_comment.value}# The path is relative to the `ref_root` dir specified in the `ref_root_dir_rel_path` field.{_TermColor.reset_style.value}
-        {_TermColor.config_comment.value}# The basename of this path is a symlink set to the actual dir with environment-specific config.{_TermColor.reset_style.value}
-        {_TermColor.config_comment.value}# If the symlink does not exist yet, its target is set from:{_TermColor.reset_style.value}
+        {_TermColor.config_comment.value}# The basename of this path is a file with the path (relative to `ref_root`) to the actual dir with environment-specific config.{_TermColor.reset_style.value}
+        {_TermColor.config_comment.value}# If the file does not exist yet, its content is set from:{_TermColor.reset_style.value}
         {_TermColor.config_comment.value}# *   either field `default_env_dir_rel_path`,{_TermColor.reset_style.value}
-        {_TermColor.config_comment.value}# *   or arg `--env` which can also be used to re-set the symlink target to a new path.{_TermColor.reset_style.value}
+        {_TermColor.config_comment.value}# *   or arg `--env` which can also be used to re-set the file content to a new path.{_TermColor.reset_style.value}
         {_TermColor.config_comment.value}# See `state_global_conf_dir_abs_path_inited` in `leap_derived` -{_TermColor.reset_style.value}
         {_TermColor.config_comment.value}# normally, the resolved local config dir contains all local environment-specific config files.{_TermColor.reset_style.value}
-        "local_conf_symlink_rel_path": "lconf",
+        "local_conf_pointer_rel_path": "lconf",
         \n\
-        {_TermColor.config_comment.value}# Field `default_env_dir_rel_path` is the default path where `local_conf_symlink_rel_path` symlink can point to.{_TermColor.reset_style.value}
+        {_TermColor.config_comment.value}# Field `default_env_dir_rel_path` is the default path which the `local_conf_pointer_rel_path` file can point to.{_TermColor.reset_style.value}
         {_TermColor.config_comment.value}# The path is relative to the `ref_root` dir specified in the `ref_root_dir_rel_path` field.{_TermColor.reset_style.value}
-        {_TermColor.config_comment.value}# The path is ignored when the `local_conf_symlink_rel_path` symlink already exists.{_TermColor.reset_style.value}
+        {_TermColor.config_comment.value}# The path is ignored when the `local_conf_pointer_rel_path` file already exists.{_TermColor.reset_style.value}
         {_TermColor.config_comment.value}# Arg `--env` overrides this `default_env_dir_rel_path` field.{_TermColor.reset_style.value}
         "default_env_dir_rel_path": "dst/default_env",
         \n\
@@ -135,19 +135,19 @@ leap_client = (
     \n\
     {{
         \n\
-        {_TermColor.config_missing.value}# Field `local_conf_symlink_rel_path` points to local config dir (as opposed to the global config dir `global_conf_dir_rel_path`).{_TermColor.reset_style.value}
+        {_TermColor.config_missing.value}# Field `local_conf_pointer_rel_path` points to local config dir (as opposed to the global config dir `global_conf_dir_rel_path`).{_TermColor.reset_style.value}
         {_TermColor.config_missing.value}# The path is relative to the `ref_root` dir specified in the `ref_root_dir_rel_path` field.{_TermColor.reset_style.value}
-        {_TermColor.config_missing.value}# The basename of this path is a symlink set to the actual dir with environment-specific config.{_TermColor.reset_style.value}
-        {_TermColor.config_missing.value}# If the symlink does not exist yet, its target is set from:{_TermColor.reset_style.value}
+        {_TermColor.config_missing.value}# The basename of this path is a file with the path (relative to `ref_root`) to the actual dir with environment-specific config.{_TermColor.reset_style.value}
+        {_TermColor.config_missing.value}# If the file does not exist yet, its content is set from:{_TermColor.reset_style.value}
         {_TermColor.config_missing.value}# *   either field `default_env_dir_rel_path`,{_TermColor.reset_style.value}
-        {_TermColor.config_missing.value}# *   or arg `--env` which can also be used to re-set the symlink target to a new path.{_TermColor.reset_style.value}
+        {_TermColor.config_missing.value}# *   or arg `--env` which can also be used to re-set the file content to a new path.{_TermColor.reset_style.value}
         {_TermColor.config_missing.value}# See `state_global_conf_dir_abs_path_inited` in `leap_derived` -{_TermColor.reset_style.value}
         {_TermColor.config_missing.value}# normally, the resolved local config dir contains all local environment-specific config files.{_TermColor.reset_style.value}
-        {_TermColor.config_missing.value}# "local_conf_symlink_rel_path": None,{_TermColor.reset_style.value}
+        {_TermColor.config_missing.value}# "local_conf_pointer_rel_path": None,{_TermColor.reset_style.value}
         \n\
-        {_TermColor.config_missing.value}# Field `default_env_dir_rel_path` is the default path where `local_conf_symlink_rel_path` symlink can point to.{_TermColor.reset_style.value}
+        {_TermColor.config_missing.value}# Field `default_env_dir_rel_path` is the default path which the `local_conf_pointer_rel_path` file can point to.{_TermColor.reset_style.value}
         {_TermColor.config_missing.value}# The path is relative to the `ref_root` dir specified in the `ref_root_dir_rel_path` field.{_TermColor.reset_style.value}
-        {_TermColor.config_missing.value}# The path is ignored when the `local_conf_symlink_rel_path` symlink already exists.{_TermColor.reset_style.value}
+        {_TermColor.config_missing.value}# The path is ignored when the `local_conf_pointer_rel_path` file already exists.{_TermColor.reset_style.value}
         {_TermColor.config_missing.value}# Arg `--env` overrides this `default_env_dir_rel_path` field.{_TermColor.reset_style.value}
         {_TermColor.config_missing.value}# "default_env_dir_rel_path": None,{_TermColor.reset_style.value}
         \n\
@@ -209,7 +209,7 @@ def test_render_client_config_data_with_unused_fields_quiet():
     state_global_conf_file_abs_path_inited = "/abs/path/to/file.json"
 
     config_data = {
-        ConfField.field_local_conf_symlink_rel_path.value: "lconf",
+        ConfField.field_local_conf_pointer_rel_path.value: "lconf",
         ConfField.field_default_env_dir_rel_path.value: "dst/default_env",
         ConfField.field_required_python_version.value: test_python_version,
         ConfField.field_python_selector_file_rel_path.value: "path/to/test_python_selector.py",
@@ -228,7 +228,7 @@ def test_render_client_config_data_with_unused_fields_quiet():
     expected_output = f"""\
 leap_client = (
     {{
-        "local_conf_symlink_rel_path": "lconf",
+        "local_conf_pointer_rel_path": "lconf",
         "default_env_dir_rel_path": "dst/default_env",
         "required_python_version": "{test_python_version}",
         "python_selector_file_rel_path": "path/to/test_python_selector.py",

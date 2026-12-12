@@ -6,6 +6,8 @@ from local_repo.sub_proc_util import (
 )
 from local_test.fat_mocked_helper import run_primer_main
 from local_test.integrated_helper import (
+    write_env_pointer,
+    read_env_pointer,
     create_conf_client_file,
     create_conf_env_file,
     create_conf_primer_file,
@@ -138,10 +140,10 @@ def test_op_reset_overwrites_persisted_env(tmp_path: pathlib.Path):
     # the default env is persisted:
 
     two_envs_shape = create_two_envs_shape(tmp_path)
-    env_link_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_link_name
-    os.symlink(
+    env_pointer_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_pointer_name
+    write_env_pointer(
+        env_pointer_abs_path,
         two_envs_shape.default_env_dir_abs_path.name,
-        env_link_abs_path,
     )
 
     # when:
@@ -161,7 +163,7 @@ def test_op_reset_overwrites_persisted_env(tmp_path: pathlib.Path):
     # then:
     # the persisted env is overwritten and the new env is bootstrapped:
 
-    assert os.readlink(env_link_abs_path) == two_envs_shape.special_env_dir_abs_path.name
+    assert read_env_pointer(env_pointer_abs_path) == two_envs_shape.special_env_dir_abs_path.name
     assert two_envs_shape.special_venv_abs_path.exists()
     assert not two_envs_shape.default_venv_abs_path.exists()
 
@@ -178,10 +180,10 @@ def test_op_reset_with_env_selector_overwrites_persisted_env(tmp_path: pathlib.P
     # the default env is persisted, but the selector selects the special env:
 
     two_envs_shape = create_two_envs_shape_with_env_selector(tmp_path, "special_env")
-    env_link_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_link_name
-    os.symlink(
+    env_pointer_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_pointer_name
+    write_env_pointer(
+        env_pointer_abs_path,
         two_envs_shape.default_env_dir_abs_path.name,
-        env_link_abs_path,
     )
 
     # when:
@@ -199,7 +201,7 @@ def test_op_reset_with_env_selector_overwrites_persisted_env(tmp_path: pathlib.P
     # then:
     # the persisted env is overwritten by the selected one and bootstrapped:
 
-    assert os.readlink(env_link_abs_path) == two_envs_shape.special_env_dir_abs_path.name
+    assert read_env_pointer(env_pointer_abs_path) == two_envs_shape.special_env_dir_abs_path.name
     assert two_envs_shape.special_venv_abs_path.exists()
     assert not two_envs_shape.default_venv_abs_path.exists()
 
@@ -216,7 +218,7 @@ def test_op_reset_with_env_arg_overrides_env_selector(tmp_path: pathlib.Path):
     # nothing is persisted, the selector selects the special env:
 
     two_envs_shape = create_two_envs_shape_with_env_selector(tmp_path, "special_env")
-    env_link_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_link_name
+    env_pointer_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_pointer_name
 
     # when:
     # reset with the default env via `--env`:
@@ -234,6 +236,6 @@ def test_op_reset_with_env_arg_overrides_env_selector(tmp_path: pathlib.Path):
 
     # then:
 
-    assert os.readlink(env_link_abs_path) == two_envs_shape.default_env_dir_abs_path.name
+    assert read_env_pointer(env_pointer_abs_path) == two_envs_shape.default_env_dir_abs_path.name
     assert two_envs_shape.default_venv_abs_path.exists()
     assert not two_envs_shape.special_venv_abs_path.exists()

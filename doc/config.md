@@ -32,7 +32,7 @@ JSON is used as the [config_format][FT_48_62_07_98.config_format.md]:
 
 <!--
 FT_23_37_64_44.global_vs_local.md
-FT_92_51_35_07.local_env_link.md
+FT_92_51_35_07.local_env_pointer.md
 -->
 
 `protoprimer` distinguishes between:
@@ -43,7 +43,7 @@ FT_92_51_35_07.local_env_link.md
 
 The **local** config overrides the **global** config on a per-clone basis.
 
-The currently selected environment is indicated by [local_env_link][FT_92_51_35_07.local_env_link.md].
+The currently selected environment is indicated by [local_env_pointer][FT_92_51_35_07.local_env_pointer.md].
 
 ## Config leaps
 
@@ -78,14 +78,11 @@ Going through all of them loads all the config info.
 │  ├─ proto_kernel.json                 # `leap_client`
 │  └─ ...
 │
-├─ lconf/                               # <- `./lconf` (local config)
-│  │                                    # symlink to (e.g.) `./dst/default_env/`
-│  ├─ proto_kernel.json                 # `leap_env`
-│  └─ ...
+├─ lconf                                # <- `./lconf` (local config): file with the path to (e.g.) `./dst/default_env/`
 │
 ├─ dst/                                 # dst ~ destination environments
 │  ├─ default_env/
-│  │  ├─ proto_kernel.json              # the same file as `./lconf/proto_kernel.json`
+│  │  ├─ proto_kernel.json              # the file selected by `./lconf`
 │  │  └─ ...
 │  └─ ...
 │
@@ -121,5 +118,5 @@ This prints the **effective** config - every field shown with its evaluated valu
 [FT_00_22_19_59.derived_config.md]: feature_topic/FT_00_22_19_59.derived_config.md
 [FT_48_62_07_98.config_format.md]: feature_topic/FT_48_62_07_98.config_format.md
 [FT_89_41_35_82.conf_leap.md]: feature_topic/FT_89_41_35_82.conf_leap.md
-[FT_92_51_35_07.local_env_link.md]: feature_topic/FT_92_51_35_07.local_env_link.md
+[FT_92_51_35_07.local_env_pointer.md]: feature_topic/FT_92_51_35_07.local_env_pointer.md
 [FT_59_95_81_63.tree_shape.md]: feature_topic/FT_59_95_81_63.tree_shape.md

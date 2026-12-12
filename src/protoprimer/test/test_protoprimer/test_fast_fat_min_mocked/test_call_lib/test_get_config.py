@@ -10,6 +10,7 @@ from protoprimer.primer_kernel import (
     _ConfLeap,
     _EnvState,
     VenvDriverType,
+    _read_text_file,
     get_config,
 )
 
@@ -23,7 +24,7 @@ def test_relationship():
 @pytest.fixture
 def proto_kernel_abs_path():
     with change_to_known_repo_path("."):
-        if not os.path.islink("./lconf") or os.readlink("./lconf") != _lconf_expected_target:
+        if not os.path.isfile("./lconf") or os.path.islink("./lconf") or _read_text_file("./lconf").strip() != _lconf_expected_target:
             pytest.skip(f"`./lconf` does not point to {_lconf_expected_target}")
         abs_path = os.path.abspath("./src/proto_code/proto_kernel.py")
         # TODO: TODO_71_33_38_11.override_proto_kernel_abs_path_in_conf_getter.md:
@@ -56,7 +57,7 @@ def test_get_config_with_leap_client(proto_kernel_abs_path):
 
     # then:
 
-    assert conf_data[ConfField.field_local_conf_symlink_rel_path.value] == "lconf"
+    assert conf_data[ConfField.field_local_conf_pointer_rel_path.value] == "lconf"
 
     assert conf_data[ConfField.field_default_env_dir_rel_path.value] == "dst/default_env"
 

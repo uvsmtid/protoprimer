@@ -69,7 +69,7 @@ def test_op_boot(tmp_path: Path):
     conf_env_file = ref_root_abs_path / _ConfConstClient.default_env_conf_file_rel_path
 
     assert os.path.isdir(gconf_dir) and not os.path.islink(gconf_dir)
-    assert os.path.isdir(lconf_dir) and os.path.islink(lconf_dir)
+    assert os.path.isfile(lconf_dir)
 
     assert os.path.isfile(conf_primer_file)
     assert os.path.isfile(conf_client_file)

@@ -34,13 +34,13 @@ def test_app_started_from_env_special(fs: FakeFilesystem):
         test_start_app_with_env_selection.test_app_started_from_env_special(pathlib.Path(mock_test_dir.path))
 
 
-def test_app_started_with_symlink_to_env_special_but_config_to_env_common(
+def test_app_started_with_pointer_to_env_special_but_config_to_env_common(
     fs: FakeFilesystem,
 ):
 
-    assert_test_func_name_embeds_str(test_start_app_with_env_selection.test_app_started_with_symlink_to_env_special_but_config_to_env_common.__name__)
+    assert_test_func_name_embeds_str(test_start_app_with_env_selection.test_app_started_with_pointer_to_env_special_but_config_to_env_common.__name__)
 
     mock_test_dir = fs.create_dir("/mock_test_dir")
 
     with fat_mock_wrapper(fs, proc_mock_run_stdout="Hello, world!"):
-        test_start_app_with_env_selection.test_app_started_with_symlink_to_env_special_but_config_to_env_common(pathlib.Path(mock_test_dir.path))
+        test_start_app_with_env_selection.test_app_started_with_pointer_to_env_special_but_config_to_env_common(pathlib.Path(mock_test_dir.path))
