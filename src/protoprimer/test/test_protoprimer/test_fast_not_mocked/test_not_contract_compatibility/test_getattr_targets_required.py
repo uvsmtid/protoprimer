@@ -16,6 +16,7 @@ from protoprimer import primer_kernel
 from test_protoprimer.test_fast_not_mocked.test_contract_compatibility.test_public_API import (
     required_obj_paths,
 )
+from protoprimer.primer_kernel import _ConfConstGeneral
 
 
 def find_getattr_target_names(source: str) -> set[str]:
@@ -69,7 +70,7 @@ def test_every_private_setattr_target_is_required():
 
     # given:
 
-    target_names = find_setattr_target_names(pathlib.Path(primer_kernel.__file__).read_text())
+    target_names = find_setattr_target_names(pathlib.Path(primer_kernel.__file__).read_text(encoding=_ConfConstGeneral.encoding_text))
     assert target_names, "no `setattr(imported_kernel, ...)` targets found: the finder is stale"
 
     # when:
@@ -85,7 +86,7 @@ def test_every_private_getattr_target_is_required():
 
     # given:
 
-    target_names = find_getattr_target_names(pathlib.Path(primer_kernel.__file__).read_text())
+    target_names = find_getattr_target_names(pathlib.Path(primer_kernel.__file__).read_text(encoding=_ConfConstGeneral.encoding_text))
     assert target_names, "no `getattr(imported_kernel, ...)` targets found: the finder is stale"
 
     # when:

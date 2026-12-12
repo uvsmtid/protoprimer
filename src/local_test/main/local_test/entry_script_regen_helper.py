@@ -16,6 +16,7 @@ import sys
 
 import protoprimer.primer_kernel
 from protoprimer.primer_kernel import (
+    _ConfConstGeneral,
     _EntryFunc,
     _ExecOperation,
     _SyntaxArg,
@@ -53,7 +54,7 @@ class ParsedEntryScript:
 def parse_entry_script(
     entry_script_abs_path: pathlib.Path,
 ) -> ParsedEntryScript:
-    entry_script_content = entry_script_abs_path.read_text()
+    entry_script_content = entry_script_abs_path.read_text(encoding=_ConfConstGeneral.encoding_text)
     regex_match = _ENTRY_FUNC_CALL_REGEX.search(entry_script_content)
     if regex_match is None:
         raise AssertionError(f"Could not find a `{_EntryFunc.func_boot_env.value}`/`{_EntryFunc.func_start_app.value}` call in [{entry_script_abs_path}]")

@@ -109,7 +109,7 @@ def test_python_from_arbitrary_venv_with_start_app(
         f"{cmd_boot_env_example.custom_boot_env_main.__name__}",
         {},
     )
-    with open(boot_env_script_abs_path, "w") as f:
+    with open(boot_env_script_abs_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as f:
         f.write(boot_env_script_content)
     boot_env_script_abs_path.chmod(boot_env_script_abs_path.stat().st_mode | stat.S_IEXEC)
 
@@ -124,7 +124,7 @@ def test_python_from_arbitrary_venv_with_start_app(
         f"{cmd_start_app_example.custom_start_app_main.__name__}",
         {},
     )
-    with open(start_app_script_abs_path, "w") as f:
+    with open(start_app_script_abs_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as f:
         f.write(start_app_script_content)
     start_app_script_abs_path.chmod(start_app_script_abs_path.stat().st_mode | stat.S_IEXEC)
 
@@ -258,7 +258,7 @@ def test_python_from_required_venv_with_start_app(
         f"{cmd_boot_env_example.custom_boot_env_main.__name__}",
         {},
     )
-    with open(boot_env_script_abs_path, "w") as f:
+    with open(boot_env_script_abs_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as f:
         f.write(boot_env_script_content)
     boot_env_script_abs_path.chmod(boot_env_script_abs_path.stat().st_mode | stat.S_IEXEC)
 
@@ -273,7 +273,7 @@ def test_python_from_required_venv_with_start_app(
         f"{cmd_start_app_example.custom_start_app_main.__name__}",
         {},
     )
-    with open(start_app_script_abs_path, "w") as f:
+    with open(start_app_script_abs_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as f:
         f.write(start_app_script_content)
     start_app_script_abs_path.chmod(start_app_script_abs_path.stat().st_mode | stat.S_IEXEC)
 

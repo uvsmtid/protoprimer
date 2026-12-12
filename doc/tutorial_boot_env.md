@@ -177,8 +177,8 @@ expected_python_version = subprocess.run(
     check=True,
 ).stdout.strip()
 
-assert python_version_path.read_text().strip() == expected_python_version, (
-    python_version_path.read_text()
+assert python_version_path.read_text(encoding="utf-8").strip() == expected_python_version, (
+    python_version_path.read_text(encoding="utf-8")
 )
 
 commit_count = subprocess.run(

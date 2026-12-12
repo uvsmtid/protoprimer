@@ -9,6 +9,7 @@ import sys
 from pygments import highlight
 from pygments.formatters import SvgFormatter
 from pygments.lexers import BashLexer
+from protoprimer.primer_kernel import _ConfConstGeneral
 
 logger = logging.getLogger(__name__)
 
@@ -49,13 +50,13 @@ def render_shell() -> None:
     parsed_arguments = init_arg_parser().parse_args()
 
     if parsed_arguments.command == "generate":
-        with open(parsed_arguments.shell_script) as shell_script_file:
+        with open(parsed_arguments.shell_script, encoding=_ConfConstGeneral.encoding_text) as shell_script_file:
             output_svg = generate_svg(
                 shell_script_file.read().rstrip("\n"),
                 parsed_arguments.color_style,
             )
     elif parsed_arguments.command == "reformat":
-        with open(parsed_arguments.svg_file) as svg_file:
+        with open(parsed_arguments.svg_file, encoding=_ConfConstGeneral.encoding_text) as svg_file:
             output_svg = reformat_svg(svg_file.read())
     elif parsed_arguments.command == "lint":
         sys.exit(lint_svg(parsed_arguments.svg_file))
@@ -196,7 +197,7 @@ def lint_svg(svg_path: str) -> int:
     """
     Re-runs `reformat_svg` over `svg_path` and diffs the result against the file on disk.
     """
-    with open(svg_path) as svg_file:
+    with open(svg_path, encoding=_ConfConstGeneral.encoding_text) as svg_file:
         original_svg = svg_file.read()
 
     reformatted_svg = reformat_svg(original_svg)

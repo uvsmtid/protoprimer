@@ -28,7 +28,7 @@ def _clean_placeholder_lines(file_text: str) -> str:
     return "\n".join(clean_lines)
 
 
-_primer_kernel_content: str = _clean_placeholder_lines(open(str(primer_kernel.__file__)).read())
+_primer_kernel_content: str = _clean_placeholder_lines(open(str(primer_kernel.__file__), encoding=_ConfConstGeneral.encoding_text).read())
 
 
 def test_single_header_placeholder():
@@ -88,8 +88,8 @@ def test_kernel_files_line_count():
 
     # when:
 
-    primer_kernel_line_count = len(primer_kernel_file_path.read_text().splitlines())
-    proto_kernel_line_count = len(proto_kernel_file_path.read_text().splitlines())
+    primer_kernel_line_count = len(primer_kernel_file_path.read_text(encoding=_ConfConstGeneral.encoding_text).splitlines())
+    proto_kernel_line_count = len(proto_kernel_file_path.read_text(encoding=_ConfConstGeneral.encoding_text).splitlines())
 
     # then:
 

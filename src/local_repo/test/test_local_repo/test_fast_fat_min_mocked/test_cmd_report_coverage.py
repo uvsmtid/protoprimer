@@ -22,6 +22,7 @@ from local_test.invoke_condition_helper import get_repo_root_abs_path
 from local_test.name_assertion import (
     assert_test_module_name_embeds_another_module_name,
 )
+from protoprimer.primer_kernel import _ConfConstGeneral
 
 
 def test_relationship():
@@ -33,7 +34,7 @@ def test_read_tests_file(tmp_path):
     # given:
 
     tests_file = tmp_path / "tests.txt"
-    tests_file.write_text("# comment\n\n  src/a/test_a.py  \nsrc/b\n  # indented comment\n")
+    tests_file.write_text("# comment\n\n  src/a/test_a.py  \nsrc/b\n  # indented comment\n", encoding=_ConfConstGeneral.encoding_text)
 
     # then:
 
@@ -125,7 +126,7 @@ def test_custom_main_merges_tests_file_and_paths(tmp_path):
     # given:
 
     tests_file = tmp_path / "tests.txt"
-    tests_file.write_text("# comment\nfrom_file_a\nfrom_file_b\n")
+    tests_file.write_text("# comment\nfrom_file_a\nfrom_file_b\n", encoding=_ConfConstGeneral.encoding_text)
 
     with patch.object(sys, "argv", ["report_coverage", "--tests_file", str(tests_file), "path_a"]), patch.object(cmd_report_coverage, "run_coverage", return_value=0) as mock_run_coverage:
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from local_test.integrated_helper import test_python_version
 from local_test.name_assertion import assert_test_module_name_embeds_str
 from metaprimer.conf_renderer import (
@@ -240,3 +241,31 @@ leap_client = (
 )\
 """
     assert RenderConfigVisitor(is_quiet=True).render_node(root_node) == expected_output
+
+
+def test_render_ignores_platform_line_separator(monkeypatch):
+    """
+    The rendered config is the same on every platform: never `os.linesep`.
+    """
+
+    # given:
+
+    config_data = {
+        ConfField.field_local_conf_symlink_rel_path.value: "lconf",
+    }
+    root_node = RootNode_client(
+        node_indent=0,
+        orig_data=config_data,
+        state_global_conf_file_abs_path_inited="/abs/path/to/file.json",
+    )
+    expected_output = RenderConfigVisitor().render_node(root_node)
+
+    # when:
+
+    monkeypatch.setattr(os, "linesep", "\r\n")
+    actual_output = RenderConfigVisitor().render_node(root_node)
+
+    # then:
+
+    assert actual_output == expected_output
+    assert "\r" not in actual_output

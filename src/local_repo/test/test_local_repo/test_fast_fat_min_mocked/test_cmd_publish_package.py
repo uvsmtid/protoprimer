@@ -15,6 +15,7 @@ from local_repo.cmd_publish_package import (
     re_release_version,
 )
 from local_test.name_assertion import assert_test_module_name_embeds_another_module_name
+from protoprimer.primer_kernel import _ConfConstGeneral
 from local_test.repo_tree import change_to_known_repo_path
 
 
@@ -103,7 +104,7 @@ def test_pyproject_toml_name_matches_distrib_package(distrib_package):
     pyproject_path = os.path.join("src", package_dir, "pyproject.toml")
     with change_to_known_repo_path("."):
         assert os.path.isfile(pyproject_path), f"Missing: {pyproject_path}"
-        with open(pyproject_path, "r") as f:
+        with open(pyproject_path, "r", encoding=_ConfConstGeneral.encoding_text) as f:
             content = f.read()
 
     # when:

@@ -65,6 +65,8 @@ runs:
             shell: bash
             env:
                 GITHUB_TOKEN: ${{ github.token }}
+                # `python` before 3.10 ignores it; `conftest.py` turns the warning into an error:
+                PYTHONWARNDEFAULTENCODING: "1"
 
         # FT_47_61_24_68.combined_coverage.md:
         # `build-number` (commit) is shared by all workflows.

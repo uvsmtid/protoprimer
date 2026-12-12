@@ -22,6 +22,7 @@ from local_test.integrated_helper import (
 )
 from local_test.toml_handler import save_toml_data
 from protoprimer.primer_kernel import (
+    _ConfConstGeneral,
     _ConfConstClient,
     _EntryFunc,
     _SyntaxArg,
@@ -71,7 +72,7 @@ def _create_instant_scenario_without_protoprimer(
 
     _create_instant_pyproject_toml_without_protoprimer(ref_root_abs_path)
 
-    (ref_root_abs_path / "some_app.py").write_text("def some_main():\n" '    print("Hello, world!")\n')
+    (ref_root_abs_path / "some_app.py").write_text("def some_main():\n" '    print("Hello, world!")\n', encoding=_ConfConstGeneral.encoding_text)
 
     proto_kernel_abs_path = create_plain_proto_kernel(ref_root_abs_path)
 
@@ -97,7 +98,7 @@ def _generate_and_run_entry_script(
         module_name,
         func_name,
     )
-    entry_script_abs_path.write_text(entry_script_content)
+    entry_script_abs_path.write_text(entry_script_content, encoding=_ConfConstGeneral.encoding_text)
     entry_script_abs_path.chmod(entry_script_abs_path.stat().st_mode | stat.S_IEXEC)
 
     return subprocess.run(

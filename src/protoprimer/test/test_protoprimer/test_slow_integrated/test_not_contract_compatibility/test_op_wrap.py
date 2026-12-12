@@ -13,6 +13,7 @@ from local_test.name_assertion import (
     assert_test_module_name_embeds_str,
 )
 from protoprimer.primer_kernel import (
+    _ConfConstGeneral,
     _EntryFunc,
     _ExecOperation,
     _SyntaxArg,
@@ -66,7 +67,7 @@ def _wrap_and_assert(
         "some_app",
         "some_main",
     )
-    assert entry_script_abs_path.read_text() == expected_content
+    assert entry_script_abs_path.read_text(encoding=_ConfConstGeneral.encoding_text) == expected_content
 
 
 @requires_posix
@@ -123,4 +124,4 @@ def test_wrap_boot_env_without_main_func(tmp_path: pathlib.Path):
         None,
         None,
     )
-    assert entry_script_abs_path.read_text() == expected_content
+    assert entry_script_abs_path.read_text(encoding=_ConfConstGeneral.encoding_text) == expected_content

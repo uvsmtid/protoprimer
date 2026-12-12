@@ -778,7 +778,7 @@ class _VenvDriverBase:
         constraints_file_abs_path: str,
     ) -> None:
         _logger.info(f"generating version constraints file [{constraints_file_abs_path}]")
-        with open(constraints_file_abs_path, "w") as f:
+        with open(constraints_file_abs_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as f:
             subprocess.check_call(
                 self._get_pin_versions_cmd(venv_python_file_abs_path),
                 stdout=f,
@@ -1442,6 +1442,11 @@ class _ConfConstGeneral:
     name_protoprimer_package = "protoprimer"
 
     name_protoprimer_site_link = "https://protoprimer.readthedocs.io/"
+
+    # Text files are UTF-8 with LF on every platform (the defaults depend on the platform):
+    encoding_text = "utf-8"
+
+    text_eol = "\n"
 
     # Concept name of the FT_90_65_67_62.proto_code.md:
     name_proto_code = "proto_code"
@@ -3571,6 +3576,17 @@ def _create_symlink_to_dir(
     )
 
 
+def _remove_symlink_to_dir(
+    symlink_abs_path: str,
+) -> None:
+    if _ConfConstGeneral.is_os_windows:
+        # TODO: TODO_50_98_96_87.support_windows.md:
+        #       A dir symlink is removed like a dir on Windows (`os.remove` may fail on it):
+        os.rmdir(symlink_abs_path)
+    else:
+        os.remove(symlink_abs_path)
+
+
 # noinspection PyPep8Naming
 @_conditional_factory
 class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[str]):
@@ -3734,8 +3750,7 @@ class _Node_state_local_conf_dir_abs_path_inited_reset(_BaseNode_state_local_con
                 conf_dir_path = os.path.normpath(os.readlink(symlink_abs_path))
                 if conf_dir_path != expected_conf_dir_path:
                     _logger.info(f"overwriting symlink [{symlink_abs_path}] target [{conf_dir_path}] with [{expected_conf_dir_path}]")
-                    # TODO: TODO_50_98_96_87.support_windows.md: removing a dir symlink may need `os.rmdir` on Windows:
-                    os.remove(symlink_abs_path)
+                    _remove_symlink_to_dir(symlink_abs_path)
                     _create_symlink_to_dir(symlink_abs_path, expected_conf_dir_path)
             elif os.path.lexists(symlink_abs_path):
                 # Never delete a real file/dir:
@@ -6211,7 +6226,7 @@ def _configure_primer_file_log_handler(
 """,
             )
 
-        file_handler = logging.FileHandler(log_file_abs_path)
+        file_handler = logging.FileHandler(log_file_abs_path, encoding=_ConfConstGeneral.encoding_text)
         assert file_handler is not None
         file_handler.addFilter(_StateStrideFilter())
         file_handler.setFormatter(_PrimerFileLogFormatter())
@@ -6448,7 +6463,7 @@ def _get_shell_command_line(arg_list: list[str]):
 
 
 def _read_json_file(file_path: str) -> dict:
-    with open(file_path, "r", encoding="utf-8") as file_obj:
+    with open(file_path, "r", encoding=_ConfConstGeneral.encoding_text) as file_obj:
         return json.load(file_obj)
 
 
@@ -6456,7 +6471,7 @@ def _write_json_file(
     file_path: str,
     file_data: dict,
 ) -> None:
-    with open(file_path, "w", encoding="utf-8") as file_obj:
+    with open(file_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as file_obj:
         json.dump(
             file_data,
             file_obj,
@@ -6466,7 +6481,7 @@ def _write_json_file(
 
 
 def _read_text_file(file_path: str) -> str:
-    with open(file_path, "r", encoding="utf-8") as file_obj:
+    with open(file_path, "r", encoding=_ConfConstGeneral.encoding_text) as file_obj:
         return file_obj.read()
 
 
@@ -6474,7 +6489,7 @@ def _write_text_file(
     file_path: str,
     file_data: str,
 ) -> None:
-    with open(file_path, "w", encoding="utf-8") as file_obj:
+    with open(file_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as file_obj:
         file_obj.write(file_data)
 
 
@@ -6550,7 +6565,7 @@ def _is_venv() -> bool:
 
 
 def _is_uv_venv(venv_cfg_file_abs_path: str) -> bool:
-    with open(venv_cfg_file_abs_path, "r") as cfg_file:
+    with open(venv_cfg_file_abs_path, "r", encoding=_ConfConstGeneral.encoding_text) as cfg_file:
         for file_line in cfg_file:
             if file_line.strip().startswith(f"{_ConfConstGeneral.name_uv_package} ="):
                 return True
@@ -6935,10 +6950,12 @@ def _generate_entry_script_content(
         )
         env_vars_lines = textwrap.indent(env_vars_lines, "    ")
 
+    # The script is versioned and shared across platforms: `/` also works on Windows (and `\` would be an escape in a string literal):
     proto_kernel_rel_path = os.path.relpath(
         proto_kernel_abs_path,
         os.path.dirname(entry_script_abs_path),
     )
+    proto_kernel_rel_path = pathlib.PurePath(proto_kernel_rel_path).as_posix()
 
     # FT_56_85_65_41.generated_boilerplate.md:
     # Built as a list of lines to survive stamped boilerplate lines.

@@ -27,6 +27,7 @@ from local_test.coverage_conf import (
     get_rcfile_abs_path,
     read_source_dir_rel_paths,
 )
+from protoprimer.primer_kernel import _ConfConstGeneral
 
 # Label to find (and clean up) leftover containers:
 container_label = "protoprimer-test-invoke-condition"
@@ -254,7 +255,7 @@ class ContainerSession:
         if self.coverage_dir_path is not None:
             boot_dir_path = self.coverage_dir_path / coverage_boot_dir_name
             boot_dir_path.mkdir(parents=True, exist_ok=True)
-            (boot_dir_path / "sitecustomize.py").write_text(get_coverage_boot_script())
+            (boot_dir_path / "sitecustomize.py").write_text(get_coverage_boot_script(), encoding=_ConfConstGeneral.encoding_text)
             shutil.copy(pathlib.Path(__file__).with_name(coverage_installer_basename), boot_dir_path / coverage_installer_basename)
             coverage_mount_args = ["-v", f"{self.coverage_dir_path}:{coverage_container_dir}:z"]
         subprocess.run(

@@ -4,6 +4,7 @@ import pytest
 from packaging.version import Version
 
 import protoprimer
+from protoprimer.primer_kernel import _ConfConstGeneral
 
 
 def new_code_version() -> Version:
@@ -48,7 +49,7 @@ def proto_kernel_version() -> Version:
     # Imported here to see the source patched by `old_proto_kernel_in_use`:
     from local_test import integrated_helper
 
-    with open(integrated_helper.get_proto_kernel_source_abs_path()) as proto_kernel_file:
+    with open(integrated_helper.get_proto_kernel_source_abs_path(), encoding=_ConfConstGeneral.encoding_text) as proto_kernel_file:
         match = re.search(r'^__version__ = "([^"]+)"', proto_kernel_file.read(), re.MULTILINE)
     assert match is not None
     return Version(Version(match.group(1)).base_version)

@@ -20,7 +20,10 @@ import threading
 from typing import Iterator, Optional, Sequence
 
 from local_test.container_hook_installer import find_uv_stdlib_dir_paths
-from protoprimer.primer_kernel import _ConfDst
+from protoprimer.primer_kernel import (
+    _ConfConstGeneral,
+    _ConfDst,
+)
 
 logger = logging.getLogger()
 
@@ -50,7 +53,7 @@ def read_source_dir_rel_paths(
     if not rcfile_abs_path.is_file():
         raise FileNotFoundError(f"[{rcfile_abs_path}] does not exist")
     config_parser = configparser.ConfigParser(interpolation=None)
-    config_parser.read(str(rcfile_abs_path))
+    config_parser.read(str(rcfile_abs_path), encoding=_ConfConstGeneral.encoding_text)
     return [line.strip().rstrip("/") for line in config_parser.get("run", "source").splitlines() if line.strip()]
 
 
@@ -141,7 +144,7 @@ def _install_hook_file(
         logger.warning(f"[{hook_file_path}] already exists: subprocesses of its `python` are not measured")
         return False
     try:
-        hook_file_path.write_text(hook_text)
+        hook_file_path.write_text(hook_text, encoding=_ConfConstGeneral.encoding_text)
     except OSError as os_error:
         logger.warning(f"cannot write [{hook_file_path}] ({os_error}): subprocesses of its `python` are not measured")
         return False
@@ -194,7 +197,7 @@ def installed_coverage_hook(
                 if uv_stdlib_dir_path in stdlib_dir_paths or uv_stdlib_dir_path in watched_dir_paths or (uv_stdlib_dir_path / "sitecustomize.py").exists():
                     continue
                 try:
-                    (uv_stdlib_dir_path / "sitecustomize.py").write_text(hook_text)
+                    (uv_stdlib_dir_path / "sitecustomize.py").write_text(hook_text, encoding=_ConfConstGeneral.encoding_text)
                     watched_dir_paths.append(uv_stdlib_dir_path)
                 except OSError:
                     # The dir may be being created: try again on the next iteration:
