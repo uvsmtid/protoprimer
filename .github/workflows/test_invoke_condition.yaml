@@ -58,7 +58,7 @@ jobs:
 
             -   name: ensure the env selector picked the env for this job
                 run: |
-                    test "$(readlink ${{ github.workspace }}/lconf)" = "dst/test_python_max_linux"
+                    test "$(cat ${{ github.workspace }}/lconf)" = "dst/test_python_max_linux"
 
             # FT_64_09_03_66.invoke_condition.md:
             # These tests are skipped by default (not run by `CI=true` runs of `test_py_*` jobs):

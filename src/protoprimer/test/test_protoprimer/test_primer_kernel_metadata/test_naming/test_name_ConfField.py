@@ -69,12 +69,12 @@ class FieldName(enum.Enum):
         ],
     )
 
-    field_local_conf_symlink_rel_path = FieldMeta(
-        conf_field=ConfField.field_local_conf_symlink_rel_path,
+    field_local_conf_pointer_rel_path = FieldMeta(
+        conf_field=ConfField.field_local_conf_pointer_rel_path,
         name_category=NameCategory.category_path_field,
         name_components=[
             _PathName.path_local_conf.value,
-            _FilesystemObject.fs_object_symlink.value,
+            _FilesystemObject.fs_object_pointer.value,
             _PathType.path_rel.value,
         ],
     )

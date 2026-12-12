@@ -48,10 +48,10 @@ runs:
 
         -   name: ensure the env selector picked the env for this job
             run: |
-                $envDir = (Get-Item "${{ github.workspace }}/lconf").Target
-                Write-Output "lconf target: $envDir"
+                $envDir = (Get-Content "${{ github.workspace }}/lconf" -Raw).Trim()
+                Write-Output "lconf content: $envDir"
                 if ($envDir -notmatch "test_python_${{ inputs.level }}_${{ inputs.platform }}$") {
-                    Write-Error "unexpected lconf target: $envDir"
+                    Write-Error "unexpected lconf content: $envDir"
                     exit 1
                 }
             shell: pwsh

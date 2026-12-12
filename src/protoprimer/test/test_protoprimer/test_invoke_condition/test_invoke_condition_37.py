@@ -12,7 +12,7 @@ from local_test.invoke_condition_helper import (
 )
 
 
-def test_boot_with_another_env_than_lconf_symlink_fails(tmp_path):
+def test_boot_with_another_env_than_lconf_pointer_fails(tmp_path):
     assert InvokeCondition.env_selection_mismatch.test_file_basename == "test_invoke_condition_37.py"
 
     with ContainerSession(image_python_3_15, tmp_path) as container:
@@ -22,4 +22,4 @@ def test_boot_with_another_env_than_lconf_symlink_fails(tmp_path):
         result = container.run("./prime --env dst/test_python_med_linux")
 
     assert result.exit_code != 0, str(result)
-    assert "target [dst/test_python_max_linux] is not the same as the provided target [dst/test_python_med_linux]" in result.stderr, str(result)
+    assert "content [dst/test_python_max_linux] is not the same as the provided path [dst/test_python_med_linux]" in result.stderr, str(result)

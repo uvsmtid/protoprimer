@@ -36,11 +36,11 @@ def test_env_overrides_persisted_env_without_changing_it(fs: FakeFilesystem):
         test_op_eval.test_op_eval_env_overrides_persisted_env_without_changing_it(pathlib.Path(mock_test_dir.path))
 
 
-def test_does_not_create_env_link(fs: FakeFilesystem):
+def test_does_not_create_env_pointer(fs: FakeFilesystem):
     mock_test_dir = fs.create_dir("/mock_test_dir")
 
     with fat_mock_wrapper(fs):
-        test_op_eval.test_op_eval_does_not_create_env_link(pathlib.Path(mock_test_dir.path))
+        test_op_eval.test_op_eval_does_not_create_env_pointer(pathlib.Path(mock_test_dir.path))
 
 
 def test_with_env_selector_overrides_persisted_env_without_changing_it(fs: FakeFilesystem):
@@ -50,8 +50,8 @@ def test_with_env_selector_overrides_persisted_env_without_changing_it(fs: FakeF
         test_op_eval.test_op_eval_with_env_selector_overrides_persisted_env_without_changing_it(pathlib.Path(mock_test_dir.path))
 
 
-def test_with_env_selector_does_not_create_env_link(fs: FakeFilesystem):
+def test_with_env_selector_does_not_create_env_pointer(fs: FakeFilesystem):
     mock_test_dir = fs.create_dir("/mock_test_dir")
 
     with fat_mock_wrapper(fs):
-        test_op_eval.test_op_eval_with_env_selector_does_not_create_env_link(pathlib.Path(mock_test_dir.path))
+        test_op_eval.test_op_eval_with_env_selector_does_not_create_env_pointer(pathlib.Path(mock_test_dir.path))

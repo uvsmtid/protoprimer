@@ -9,6 +9,8 @@ import pytest
 
 from local_test.fat_mocked_helper import run_primer_main
 from local_test.integrated_helper import (
+    write_env_pointer,
+    read_env_pointer,
     create_conf_client_file,
     create_two_envs_shape,
     create_two_envs_shape_with_env_selector,
@@ -119,7 +121,7 @@ def test_boot_env_with_env_selection_default_to_special(tmp_path: pathlib.Path):
     # remove `_ConfConstClient.common_env_name`
 
     shutil.rmtree(default_venv_abs_path)
-    os.remove(ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_link_name)
+    os.remove(ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_pointer_name)
 
     # when:
     # bootstrap with `special_env` (override via CLI args):
@@ -230,7 +232,7 @@ def test_boot_env_with_env_selection_special_to_default(tmp_path: pathlib.Path):
     # remove `special_env`
 
     shutil.rmtree(special_venv_abs_path)
-    os.remove(ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_link_name)
+    os.remove(ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_pointer_name)
 
     # when:
     # bootstrap without args
@@ -339,7 +341,7 @@ def _given_persisted_special_env_but_config_default_common(
     assert special_venv_abs_path.exists()
 
     # clean:
-    # remove `venv_special` but leave `special_env` symlink
+    # remove `venv_special` but leave `special_env` pointer
 
     shutil.rmtree(special_venv_abs_path)
 
@@ -357,11 +359,11 @@ def _given_persisted_special_env_but_config_default_common(
 
 
 @before_version("0.15.0")
-def test_boot_env_with_symlink_to_env_special_but_config_to_env_common_fails(
+def test_boot_env_with_pointer_to_env_special_but_config_to_env_common_fails(
     tmp_path: pathlib.Path,
 ):
     """
-    *   Bootstrap without args -> fails because configured `_ConfConstClient.common_env_name` mismatches with symlink.
+    *   Bootstrap without args -> fails because configured `_ConfConstClient.common_env_name` mismatches with the pointer file.
     """
 
     # given:
@@ -370,7 +372,7 @@ def test_boot_env_with_symlink_to_env_special_but_config_to_env_common_fails(
 
     # when:
     # then:
-    # fails because symlink `lconf_env` points to `special_env`
+    # fails because the pointer file `lconf_env` points to `special_env`
     # but client config default is `_ConfConstClient.common_env_name`
     try:
         run_primer_main(
@@ -382,7 +384,7 @@ def test_boot_env_with_symlink_to_env_special_but_config_to_env_common_fails(
         )
     except AssertionError as e:
         # This path is for the `fast_fat_min_mocked` test:
-        assert "is not the same as the provided target" in str(e)
+        assert "is not the same as the provided path" in str(e)
     except subprocess.CalledProcessError:
         # This path is for the direct execution of the `slow_integrated` test:
         pass
@@ -394,11 +396,11 @@ def test_boot_env_with_symlink_to_env_special_but_config_to_env_common_fails(
 
 
 @since_version("0.15.0")
-def test_boot_env_with_symlink_to_env_special_but_config_to_env_common_uses_persisted(
+def test_boot_env_with_pointer_to_env_special_but_config_to_env_common_uses_persisted(
     tmp_path: pathlib.Path,
 ):
     """
-    *   Bootstrap without args -> the persisted `special_env` (symlink) is used:
+    *   Bootstrap without args -> the persisted `special_env` (pointer file) is used:
         the default env is only a fallback (see `FT_03_31_63_70.environment_selection.md`).
     """
 
@@ -435,10 +437,10 @@ def test_boot_env_with_env_mismatching_persisted_env_fails(tmp_path: pathlib.Pat
     # the default env is persisted:
 
     two_envs_shape = create_two_envs_shape(tmp_path)
-    env_link_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_link_name
-    os.symlink(
+    env_pointer_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_pointer_name
+    write_env_pointer(
+        env_pointer_abs_path,
         two_envs_shape.default_env_dir_abs_path.name,
-        env_link_abs_path,
     )
 
     # when:
@@ -457,7 +459,7 @@ def test_boot_env_with_env_mismatching_persisted_env_fails(tmp_path: pathlib.Pat
     # then:
     # the persisted env is not changed and nothing is installed:
 
-    assert os.readlink(env_link_abs_path) == two_envs_shape.default_env_dir_abs_path.name
+    assert read_env_pointer(env_pointer_abs_path) == two_envs_shape.default_env_dir_abs_path.name
     assert not two_envs_shape.default_venv_abs_path.exists()
     assert not two_envs_shape.special_venv_abs_path.exists()
 
@@ -500,7 +502,7 @@ def test_boot_env_without_env_selection_uses_global_conf_dir(tmp_path: pathlib.P
 
     assert (ref_root_abs_path / _ConfConstEnv.default_dir_rel_path_venv).exists()
     assert (conf_client_dir_abs_path / _ConfConstEnv.default_version_constraints_file_basename).exists()
-    assert not os.path.lexists(ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_link_name)
+    assert not os.path.lexists(ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_pointer_name)
     assert not two_envs_shape.default_venv_abs_path.exists()
     assert not two_envs_shape.special_venv_abs_path.exists()
 
@@ -551,8 +553,8 @@ def test_boot_env_with_env_selector_overrides_default_env(tmp_path: pathlib.Path
     # then:
     # the selected env is persisted and used:
 
-    env_link_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_link_name
-    assert os.readlink(env_link_abs_path) == two_envs_shape.special_env_dir_abs_path.name
+    env_pointer_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_pointer_name
+    assert read_env_pointer(env_pointer_abs_path) == two_envs_shape.special_env_dir_abs_path.name
     assert two_envs_shape.special_venv_abs_path.exists()
     assert not two_envs_shape.default_venv_abs_path.exists()
 
@@ -583,8 +585,8 @@ def test_boot_env_with_env_arg_overrides_env_selector(tmp_path: pathlib.Path):
 
     # then:
 
-    env_link_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_link_name
-    assert os.readlink(env_link_abs_path) == two_envs_shape.default_env_dir_abs_path.name
+    env_pointer_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_pointer_name
+    assert read_env_pointer(env_pointer_abs_path) == two_envs_shape.default_env_dir_abs_path.name
     assert two_envs_shape.default_venv_abs_path.exists()
     assert not two_envs_shape.special_venv_abs_path.exists()
 
@@ -607,8 +609,8 @@ def test_boot_env_with_env_selector_returning_none_uses_default_env(tmp_path: pa
 
     # then:
 
-    env_link_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_link_name
-    assert os.readlink(env_link_abs_path) == two_envs_shape.default_env_dir_abs_path.name
+    env_pointer_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_pointer_name
+    assert read_env_pointer(env_pointer_abs_path) == two_envs_shape.default_env_dir_abs_path.name
     assert two_envs_shape.default_venv_abs_path.exists()
     assert not two_envs_shape.special_venv_abs_path.exists()
 
@@ -631,7 +633,7 @@ def test_boot_env_with_env_selector_matching_persisted_env_is_repeatable(tmp_pat
     run_primer_main(_boot_env_args(two_envs_shape))
 
     # clean:
-    # remove `venv_special` but leave `special_env` symlink
+    # remove `venv_special` but leave `special_env` pointer
 
     shutil.rmtree(two_envs_shape.special_venv_abs_path)
 
@@ -639,8 +641,8 @@ def test_boot_env_with_env_selector_matching_persisted_env_is_repeatable(tmp_pat
 
     # then:
 
-    env_link_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_link_name
-    assert os.readlink(env_link_abs_path) == two_envs_shape.special_env_dir_abs_path.name
+    env_pointer_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_pointer_name
+    assert read_env_pointer(env_pointer_abs_path) == two_envs_shape.special_env_dir_abs_path.name
     assert two_envs_shape.special_venv_abs_path.exists()
 
 
@@ -656,10 +658,10 @@ def test_boot_env_with_env_selector_mismatching_persisted_env_fails(tmp_path: pa
     # the default env is persisted, but the selector selects the special env:
 
     two_envs_shape = _given_env_selector_shape(tmp_path, "special_env")
-    env_link_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_link_name
-    os.symlink(
+    env_pointer_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_pointer_name
+    write_env_pointer(
+        env_pointer_abs_path,
         two_envs_shape.default_env_dir_abs_path.name,
-        env_link_abs_path,
     )
 
     # when:
@@ -670,6 +672,6 @@ def test_boot_env_with_env_selector_mismatching_persisted_env_fails(tmp_path: pa
     # then:
     # the persisted env is not changed and nothing is installed:
 
-    assert os.readlink(env_link_abs_path) == two_envs_shape.default_env_dir_abs_path.name
+    assert read_env_pointer(env_pointer_abs_path) == two_envs_shape.default_env_dir_abs_path.name
     assert not two_envs_shape.default_venv_abs_path.exists()
     assert not two_envs_shape.special_venv_abs_path.exists()

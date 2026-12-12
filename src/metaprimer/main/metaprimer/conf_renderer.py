@@ -927,7 +927,7 @@ class Node_field_global_conf_dir_rel_path(AbstractValueNode[str]):
         )
         self.state_primer_conf_file_abs_path_inited: str = state_primer_conf_file_abs_path_inited
         self.note_text = (
-            f"Field `{ConfField.field_global_conf_dir_rel_path.value}` points to the global config dir (as opposed to local config dir `{ConfField.field_local_conf_symlink_rel_path.value}`).\n"
+            f"Field `{ConfField.field_global_conf_dir_rel_path.value}` points to the global config dir (as opposed to local config dir `{ConfField.field_local_conf_pointer_rel_path.value}`).\n"
             f"{_ConfConstGeneral.relative_path_field_note}\n"
             f"See `{_EnvState.state_global_conf_dir_abs_path_inited.name}` in `{_ConfLeap.leap_derived.name}` -\n"
             f"normally, the resolved global config dir contains all other global client config files.\n"
@@ -953,8 +953,8 @@ class Builder_RootNode_client(AbstractConfLeapNodeBuilder):
 
         self._create_used_dict_field(
             dict_node=dict_node,
-            field_name=ConfField.field_local_conf_symlink_rel_path.value,
-            node_class=Node_field_local_conf_symlink_rel_path,
+            field_name=ConfField.field_local_conf_pointer_rel_path.value,
+            node_class=Node_field_local_conf_pointer_rel_path,
             conf_leap=conf_leap,
             **kwargs,
         )
@@ -1004,7 +1004,7 @@ class RootNode_client(AbstractConfLeapRootNode):
 
 
 # noinspection PyPep8Naming
-class Node_field_local_conf_symlink_rel_path(AbstractValueNode[str]):
+class Node_field_local_conf_pointer_rel_path(AbstractValueNode[str]):
 
     def __init__(
         self,
@@ -1014,12 +1014,12 @@ class Node_field_local_conf_symlink_rel_path(AbstractValueNode[str]):
             **kwargs,
         )
         self.note_text = (
-            f"Field `{ConfField.field_local_conf_symlink_rel_path.value}` points to local config dir (as opposed to the global config dir `{ConfField.field_global_conf_dir_rel_path.value}`).\n"
+            f"Field `{ConfField.field_local_conf_pointer_rel_path.value}` points to local config dir (as opposed to the global config dir `{ConfField.field_global_conf_dir_rel_path.value}`).\n"
             f"{_ConfConstGeneral.relative_path_field_note}\n"
-            f"The basename of this path is a symlink set to the actual dir with environment-specific config.\n"
-            f"If the symlink does not exist yet, its target is set from:\n"
+            f"The basename of this path is a file with the path (relative to `ref_root`) to the actual dir with environment-specific config.\n"
+            f"If the file does not exist yet, its content is set from:\n"
             f"*   either field `{ConfField.field_default_env_dir_rel_path.value}`,\n"
-            f"*   or arg `{_SyntaxArg.arg_env}` which can also be used to re-set the symlink target to a new path.\n"
+            f"*   or arg `{_SyntaxArg.arg_env}` which can also be used to re-set the file content to a new path.\n"
             f"See `{_EnvState.state_global_conf_dir_abs_path_inited.name}` in `{_ConfLeap.leap_derived.name}` -\n"
             f"normally, the resolved local config dir contains all local environment-specific config files.\n"
             #
@@ -1037,9 +1037,9 @@ class Node_field_default_env_dir_rel_path(AbstractValueNode[str]):
             **kwargs,
         )
         self.note_text = (
-            f"Field `{ConfField.field_default_env_dir_rel_path.value}` is the default path where `{ConfField.field_local_conf_symlink_rel_path.value}` symlink can point to.\n"
+            f"Field `{ConfField.field_default_env_dir_rel_path.value}` is the default path which the `{ConfField.field_local_conf_pointer_rel_path.value}` file can point to.\n"
             f"{_ConfConstGeneral.relative_path_field_note}\n"
-            f"The path is ignored when the `{ConfField.field_local_conf_symlink_rel_path.value}` symlink already exists.\n"
+            f"The path is ignored when the `{ConfField.field_local_conf_pointer_rel_path.value}` file already exists.\n"
             f"Arg `{_SyntaxArg.arg_env}` overrides this `{ConfField.field_default_env_dir_rel_path.value}` field.\n"
             #
         )
@@ -1506,7 +1506,7 @@ class Builder_RootNode_derived(AbstractConfLeapNodeBuilder):
             conf_leap=conf_leap,
             **kwargs,
         )
-        field_node.note_text = f"{_ConfConstGeneral.func_note_derived_based_on_conf_leap_field(ConfField.field_local_conf_symlink_rel_path.value, _ConfLeap.leap_client)}\n"
+        field_node.note_text = f"{_ConfConstGeneral.func_note_derived_based_on_conf_leap_field(ConfField.field_local_conf_pointer_rel_path.value, _ConfLeap.leap_client)}\n"
 
         field_node = self._create_used_dict_field(
             dict_node=dict_node,
@@ -1517,7 +1517,7 @@ class Builder_RootNode_derived(AbstractConfLeapNodeBuilder):
         )
         field_node.note_text = (
             # TODO: It is not derived from just this:
-            #       *   dirname is from `field_local_conf_symlink_rel_path`
+            #       *   dirname is from `field_local_conf_pointer_rel_path`
             #       *   basename is from `state_primer_conf_file_abs_path_inited`
             f"{_ConfConstGeneral.func_note_derived_based_on_conf_leap_field(_EnvState.state_primer_conf_file_abs_path_inited.name, _ConfLeap.leap_input)}\n"
         )

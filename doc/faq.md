@@ -4,6 +4,8 @@ orphan: true
 seo_title: "protoprimer FAQ: set up a Python repo, config, alternatives"
 ---
 
+<!-- TODO: TODO_55_92_80_43.contain_slop.md -->
+
 ```{eval-rst}
 .. meta::
    :description: Answers to common problems: set up a Python repo with one command, run apps in a venv, pin dependencies, and compare protoprimer with shell scripts and uv.
@@ -64,7 +66,7 @@ Use an entry script: [start_app tutorial][tutorial_start_app.md], [start_app][FT
 
 ## How do I keep per-clone and per-environment settings separate from repo-wide settings?
 
-[config][config.md], [global_vs_local][FT_23_37_64_44.global_vs_local.md], [local_env_link][FT_92_51_35_07.local_env_link.md], [config_format][FT_48_62_07_98.config_format.md].
+[config][config.md], [global_vs_local][FT_23_37_64_44.global_vs_local.md], [local_env_pointer][FT_92_51_35_07.local_env_pointer.md], [config_format][FT_48_62_07_98.config_format.md].
 
 ## How do I see which config values were actually applied?
 
@@ -143,7 +145,7 @@ Use env vars or the shebang line: [env_var][FT_08_92_69_92.env_var.md], [shebang
 [FT_87_17_49_36.proto_kernel.md]: feature_topic/FT_87_17_49_36.proto_kernel.md
 [FT_89_41_35_82.conf_leap.md]: feature_topic/FT_89_41_35_82.conf_leap.md
 [FT_90_65_67_62.proto_code.md]: feature_topic/FT_90_65_67_62.proto_code.md
-[FT_92_51_35_07.local_env_link.md]: feature_topic/FT_92_51_35_07.local_env_link.md
+[FT_92_51_35_07.local_env_pointer.md]: feature_topic/FT_92_51_35_07.local_env_pointer.md
 [FT_96_50_58_75.context_propagation.md]: feature_topic/FT_96_50_58_75.context_propagation.md
 [FT_98_06_56_18.version_pinning.md]: feature_topic/FT_98_06_56_18.version_pinning.md
 [FT_99_89_51_06.venv_shell.md]: feature_topic/FT_99_89_51_06.venv_shell.md

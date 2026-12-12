@@ -48,7 +48,7 @@ runs:
 
         -   name: ensure the env selector picked the env for this job
             run: |
-                test "$(readlink ${{ github.workspace }}/lconf)" = "dst/test_python_${{ inputs.level }}_${{ inputs.platform }}"
+                test "$(cat ${{ github.workspace }}/lconf)" = "dst/test_python_${{ inputs.level }}_${{ inputs.platform }}"
             shell: bash
 
         -   name: ensure git has no local changes and untracked files

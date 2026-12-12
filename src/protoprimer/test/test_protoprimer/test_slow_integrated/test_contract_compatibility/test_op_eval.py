@@ -5,6 +5,8 @@ from local_test.fat_mocked_helper import (
     run_primer_main,
 )
 from local_test.integrated_helper import (
+    write_env_pointer,
+    read_env_pointer,
     create_max_leaps_shape,
     create_min_leaps_shape,
     create_two_envs_shape,
@@ -97,10 +99,10 @@ def test_op_eval_env_overrides_persisted_env_without_changing_it(tmp_path: Path)
     # the default env is persisted:
 
     two_envs_shape = create_two_envs_shape(tmp_path)
-    env_link_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_link_name
-    os.symlink(
+    env_pointer_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_pointer_name
+    write_env_pointer(
+        env_pointer_abs_path,
         two_envs_shape.default_env_dir_abs_path.name,
-        env_link_abs_path,
     )
 
     # when:
@@ -118,12 +120,12 @@ def test_op_eval_env_overrides_persisted_env_without_changing_it(tmp_path: Path)
     # then:
     # the persisted env is not changed and nothing is installed:
 
-    assert os.readlink(env_link_abs_path) == two_envs_shape.default_env_dir_abs_path.name
+    assert read_env_pointer(env_pointer_abs_path) == two_envs_shape.default_env_dir_abs_path.name
     assert not two_envs_shape.default_venv_abs_path.exists()
     assert not two_envs_shape.special_venv_abs_path.exists()
 
 
-def test_op_eval_does_not_create_env_link(tmp_path: Path):
+def test_op_eval_does_not_create_env_pointer(tmp_path: Path):
     # `proto_kernel.py` older than this does not have the behavior (see `old_proto_on_new_venv`):
     skip_if_proto_kernel_older_than("0.15.0")
 
@@ -133,7 +135,7 @@ def test_op_eval_does_not_create_env_link(tmp_path: Path):
     # nothing is persisted:
 
     two_envs_shape = create_two_envs_shape(tmp_path)
-    env_link_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_link_name
+    env_pointer_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_pointer_name
 
     # when:
     # evaluate the default env, then another env:
@@ -156,7 +158,7 @@ def test_op_eval_does_not_create_env_link(tmp_path: Path):
     # then:
     # only `op_boot` and `op_reset` persist the env:
 
-    assert not os.path.lexists(env_link_abs_path)
+    assert not os.path.lexists(env_pointer_abs_path)
 
 
 def test_op_eval_with_env_selector_overrides_persisted_env_without_changing_it(tmp_path: Path):
@@ -173,10 +175,10 @@ def test_op_eval_with_env_selector_overrides_persisted_env_without_changing_it(t
     # the default env is persisted, but the selector selects the special env:
 
     two_envs_shape = create_two_envs_shape_with_env_selector(tmp_path, "special_env")
-    env_link_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_link_name
-    os.symlink(
+    env_pointer_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_pointer_name
+    write_env_pointer(
+        env_pointer_abs_path,
         two_envs_shape.default_env_dir_abs_path.name,
-        env_link_abs_path,
     )
 
     # when:
@@ -192,12 +194,12 @@ def test_op_eval_with_env_selector_overrides_persisted_env_without_changing_it(t
     # then:
     # the persisted env is not changed and nothing is installed:
 
-    assert os.readlink(env_link_abs_path) == two_envs_shape.default_env_dir_abs_path.name
+    assert read_env_pointer(env_pointer_abs_path) == two_envs_shape.default_env_dir_abs_path.name
     assert not two_envs_shape.default_venv_abs_path.exists()
     assert not two_envs_shape.special_venv_abs_path.exists()
 
 
-def test_op_eval_with_env_selector_does_not_create_env_link(tmp_path: Path):
+def test_op_eval_with_env_selector_does_not_create_env_pointer(tmp_path: Path):
     """
     FT_03_31_63_70.environment_selection.md: `_ExecOperation.op_eval` + env is not persisted = run (nothing persisted).
     """
@@ -211,7 +213,7 @@ def test_op_eval_with_env_selector_does_not_create_env_link(tmp_path: Path):
     # nothing is persisted, the selector selects the special env:
 
     two_envs_shape = create_two_envs_shape_with_env_selector(tmp_path, "special_env")
-    env_link_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_link_name
+    env_pointer_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_pointer_name
 
     # when:
 
@@ -224,4 +226,4 @@ def test_op_eval_with_env_selector_does_not_create_env_link(tmp_path: Path):
 
     # then:
 
-    assert not os.path.lexists(env_link_abs_path)
+    assert not os.path.lexists(env_pointer_abs_path)

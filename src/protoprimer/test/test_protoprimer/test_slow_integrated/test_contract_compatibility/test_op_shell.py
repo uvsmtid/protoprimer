@@ -326,7 +326,7 @@ def test_shell_sh_command_execution_applies_init_file(tmp_path: Path):
 
 
 @requires_posix
-def test_shell_does_not_create_env_link(tmp_path: Path):
+def test_shell_does_not_create_env_pointer(tmp_path: Path):
     """
     FT_03_31_63_70.environment_selection.md: only `_ExecOperation.op_boot` and `_ExecOperation.op_reset` persist the env.
     """
@@ -337,12 +337,12 @@ def test_shell_does_not_create_env_link(tmp_path: Path):
     # the default env is bootstrapped and the env link is removed:
 
     two_envs_shape = create_two_envs_shape(tmp_path)
-    env_link_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_link_name
+    env_pointer_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_pointer_name
 
     run_primer_main([str(two_envs_shape.proto_kernel_abs_path)])
     assert two_envs_shape.default_venv_abs_path.exists()
-    assert os.path.islink(env_link_abs_path)
-    os.remove(env_link_abs_path)
+    assert os.path.isfile(env_pointer_abs_path)
+    os.remove(env_pointer_abs_path)
 
     # when:
 
@@ -359,4 +359,4 @@ def test_shell_does_not_create_env_link(tmp_path: Path):
     # then:
     # the default env is used without persisting it:
 
-    assert not os.path.lexists(env_link_abs_path)
+    assert not os.path.lexists(env_pointer_abs_path)

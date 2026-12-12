@@ -51,7 +51,7 @@ def test_success(
 
     mock_state_local_conf_dir_abs_path_inited.return_value.eval_own_state.return_value = os.path.join(
         mock_client_dir,
-        _ConfConstClient.default_dir_rel_path_leap_env_link_name,
+        _ConfConstClient.default_dir_rel_path_leap_env_pointer_name,
     )
     mock_state_primer_conf_file_abs_path_inited.return_value.eval_own_state.return_value = "protoprimer.json"
 
@@ -61,7 +61,7 @@ def test_success(
     # then:
     expected_path = os.path.join(
         mock_client_dir,
-        _ConfConstClient.default_dir_rel_path_leap_env_link_name,
+        _ConfConstClient.default_dir_rel_path_leap_env_pointer_name,
         _ConfConstClient.default_file_basename_leap_env,
     )
     assert state_local_conf_file_abs_path_inited == expected_path
