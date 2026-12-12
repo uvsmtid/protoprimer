@@ -83,7 +83,7 @@ def test_start_app_cleans_protoprimer_env_vars(tmp_path: pathlib.Path):
         f"{cmd_check_context_isolation.custom_main.__name__}",
         {},
     )
-    with open(start_app_script_abs_path, "w") as f:
+    with open(start_app_script_abs_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as f:
         f.write(start_app_script_content)
     start_app_script_abs_path.chmod(start_app_script_abs_path.stat().st_mode | stat.S_IEXEC)
 

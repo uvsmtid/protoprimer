@@ -778,7 +778,7 @@ class _VenvDriverBase:
         constraints_file_abs_path: str,
     ) -> None:
         _logger.info(f"generating version constraints file [{constraints_file_abs_path}]")
-        with open(constraints_file_abs_path, "w") as f:
+        with open(constraints_file_abs_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as f:
             subprocess.check_call(
                 self._get_pin_versions_cmd(venv_python_file_abs_path),
                 stdout=f,
@@ -1443,9 +1443,14 @@ class _ConfConstGeneral:
 
     name_protoprimer_site_link = "https://protoprimer.readthedocs.io/"
 
+    # Text files are UTF-8 with LF on every platform (the defaults depend on the platform):
+    encoding_text = "utf-8"
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+    text_eol = "\n"
+
     # Concept name of the FT_90_65_67_62.proto_code.md:
     name_proto_code = "proto_code"
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     # The main module of the `protoprimer` package (this file):
     name_primer_kernel_module = "primer_kernel"
 
@@ -1461,13 +1466,13 @@ class _ConfConstGeneral:
     venv_config_file_basename = "pyvenv.cfg"
 
     pytest_module = "pytest"
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     name_pip_package = "pip"
 
     name_uv_package = "uv"
 
     curr_dir_rel_path = "."
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     module_func_separator = ":"
 
     # FT_21_75_54_18.instant_scenario.md:
@@ -1482,7 +1487,7 @@ class _ConfConstGeneral:
 
     # TODO: TODO_50_98_96_87.support_windows.md:
     is_os_windows = _get_target_platform() == _TargetPlatform.platform_windows
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     name_windows_executable_ext = ".exe"
     name_windows_script_ext = ".bat"
 
@@ -1491,7 +1496,7 @@ class _ConfConstGeneral:
     name_python_executable = f"python{name_windows_executable_ext}" if is_os_windows else "python"
     name_activate_script = f"activate{name_windows_script_ext}" if is_os_windows else "activate"
     name_uv_executable = f"uv{name_windows_executable_ext}" if is_os_windows else "uv"
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     file_rel_path_venv_bin = os.path.join(name_venv_bin_dir)
 
     file_rel_path_venv_python = os.path.join(
@@ -1503,7 +1508,7 @@ class _ConfConstGeneral:
         file_rel_path_venv_bin,
         name_activate_script,
     )
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     file_rel_path_venv_uv = os.path.join(
         file_rel_path_venv_bin,
         name_uv_executable,
@@ -1512,7 +1517,7 @@ class _ConfConstGeneral:
     # TODO: TODO_50_98_96_87.support_windows.md:
     #       Unlike a `venv`, a plain Windows `python` install has no `Scripts` dir for the interpreter itself:
     file_rel_path_base_python_bin = "" if is_os_windows else file_rel_path_venv_bin
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     log_section_delimiter = "=" * 5
 
     min_lines_between_generated_boilerplate = 20
@@ -1531,14 +1536,14 @@ class _ConfConstGeneral:
 ################################################################################
 """
     )
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     # FT_56_85_65_41.generated_boilerplate.md
     func_get_proto_kernel_generated_boilerplate_multiple_body = lambda module_obj: (
         f"""
 ########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 """
     )
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     # FT_56_85_65_41.generated_boilerplate.md
     # UC_71_59_90_97.generated_entry_script.md
     entry_script_boilerplate_begin_marker = "# <<< BEGIN: FT_56_85_65_41.generated_boilerplate"
@@ -1555,12 +1560,12 @@ class _ConfConstInput:
     """
     Constants for FT_89_41_35_82.conf_leap.md / leap_input
     """
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     file_abs_path_script = _ConfConstGeneral.input_based
     dir_abs_path_current = _ConfConstGeneral.input_based
 
     default_proto_conf_dir_rel_path: str = f"{_ConfConstGeneral.name_proto_code}"
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     conf_file_ext = "json"
 
     # Next FT_89_41_35_82.conf_leap.md: `_ConfLeap.leap_primer`:
@@ -1579,10 +1584,10 @@ class _ConfConstPrimer:
     """
     Constants for FT_89_41_35_82.conf_leap.md / leap_primer
     """
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     # TODO: TODO_32_41_01_30.review_default_client_conf_file_rel_path.md: the kernel no longer uses it as the default (it is `ref_root`).
     default_client_conf_dir_rel_path: str = f"{_ConfDst.dst_global.value}"
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     # Next FT_89_41_35_82.conf_leap.md: `_ConfLeap.leap_client`:
     default_file_basename_leap_client: str = _ConfConstInput.default_file_basename_conf_primer
 
@@ -1600,11 +1605,11 @@ class _ConfConstClient:
     """
 
     common_env_name = "common_env"
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     # FT_03_31_63_70.environment_selection.md
     # TODO: Is this used? If link_name is not specified, the env conf dir becomes ref root dir:
     default_dir_rel_path_leap_env_link_name: str = os.path.join(_ConfDst.dst_local.value)
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     # FT_59_95_81_63.tree_shape.md / max leaps shape
     default_default_env_dir_rel_path: str = os.path.join(
         # TODO: TODO_79_50_81_23.use_constant_for_dst_dir_name.md:
@@ -1622,13 +1627,13 @@ class _ConfConstClient:
     )
 
     default_pyproject_toml_basename = "pyproject.toml"
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 
 class _ConfConstEnv:
     """
     Constants for FT_89_41_35_82.conf_leap.md / leap_env
     """
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     default_dir_rel_path_venv = str(_TopDir.dir_venv.value)
 
     default_dir_rel_path_log = str(_TopDir.dir_log.value)
@@ -1644,7 +1649,7 @@ class _ConfConstEnv:
     default_venv_driver = VenvDriverType.venv_uv.name
 
     default_version_constraints_file_basename = "constraints.txt"
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     default_project_descriptors = [
         {
             ConfField.field_build_root_dir_rel_path.value: ".",
@@ -1652,7 +1657,7 @@ class _ConfConstEnv:
             ConfField.field_install_group.value: None,
         },
     ]
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     default_install_specs = []
 
     # FT_84_11_73_28.supported_python_versions.md:
@@ -1672,13 +1677,13 @@ class _CustomArgumentParser(argparse.ArgumentParser):
         for action in self._actions:
             if isinstance(action, argparse._HelpAction):
                 action.help = "Show this help message and exit."
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     def error(
         self,
         message,
     ):
         raise ValueError(message)
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
 
 def _parse_main_func(
     main_func: str,
@@ -3571,6 +3576,17 @@ def _create_symlink_to_dir(
     )
 ########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 
+def _remove_symlink_to_dir(
+    symlink_abs_path: str,
+) -> None:
+    if _ConfConstGeneral.is_os_windows:
+        # TODO: TODO_50_98_96_87.support_windows.md:
+        #       A dir symlink is removed like a dir on Windows (`os.remove` may fail on it):
+        os.rmdir(symlink_abs_path)
+    else:
+        os.remove(symlink_abs_path)
+
+
 # noinspection PyPep8Naming
 @_conditional_factory
 class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[str]):
@@ -3581,7 +3597,7 @@ class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[s
 
     FT_03_31_63_70.environment_selection.md
     """
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     _parent_states = staticmethod(
         lambda: [
             _EnvState.state_ref_root_dir_abs_path_inited.name,
@@ -3591,7 +3607,7 @@ class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[s
         ]
     )
     _state_name = staticmethod(lambda: _EnvState.state_local_conf_dir_abs_path_inited.name)
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     def _eval_state_once(self) -> _ValueType:
 
         state_ref_root_dir_abs_path_inited: str = self.eval_parent_state(_EnvState.state_ref_root_dir_abs_path_inited.name)
@@ -3602,7 +3618,7 @@ class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[s
             state_ref_root_dir_abs_path_inited,
             state_client_conf_file_data_loaded,
         )
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
         if state_selected_env_dir_rel_path_inited is not None:
             return self._eval_env_dir_abs_path(
                 state_ref_root_dir_abs_path_inited,
@@ -3614,7 +3630,7 @@ class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[s
         if symlink_abs_path is not None and os.path.lexists(symlink_abs_path):
             _validate_symlink_to_dir(symlink_abs_path)
             return _resolve_symlink_dir_abs_path(symlink_abs_path)
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
         # Nothing is persisted - fall back to the default:
         field_default_env_dir_rel_path: str | None = state_client_conf_file_data_loaded.get(ConfField.field_default_env_dir_rel_path.value, None)
         if field_default_env_dir_rel_path is None:
@@ -3631,7 +3647,7 @@ class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[s
             ),
             symlink_abs_path,
         )
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     def _eval_env_dir_abs_path(
         self,
         ref_root_dir_abs_path: str,
@@ -3639,7 +3655,7 @@ class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[s
         symlink_abs_path: str | None,
     ) -> str:
         raise NotImplementedError()
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     @staticmethod
     def _compose_selected_env_dir_abs_path(
         ref_root_dir_abs_path: str,
@@ -3652,7 +3668,7 @@ class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[s
             )
         )
 
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 # noinspection PyPep8Naming
 @_conditional_factory
 class _Node_state_local_conf_dir_abs_path_inited_read(_BaseNode_state_local_conf_dir_abs_path_inited):
@@ -3660,7 +3676,7 @@ class _Node_state_local_conf_dir_abs_path_inited_read(_BaseNode_state_local_conf
     Used by all `_ExecOperation`-s which only read the persisted env (never create the symlink):
     a mismatch between the persisted and the selected env is a failure.
     """
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     _creates_symlink_if_missing: bool = False
 
     def _eval_env_dir_abs_path(
@@ -3734,8 +3750,7 @@ class _Node_state_local_conf_dir_abs_path_inited_reset(_BaseNode_state_local_con
                 conf_dir_path = os.path.normpath(os.readlink(symlink_abs_path))
                 if conf_dir_path != expected_conf_dir_path:
                     _logger.info(f"overwriting symlink [{symlink_abs_path}] target [{conf_dir_path}] with [{expected_conf_dir_path}]")
-                    # TODO: TODO_50_98_96_87.support_windows.md: removing a dir symlink may need `os.rmdir` on Windows:
-                    os.remove(symlink_abs_path)
+                    _remove_symlink_to_dir(symlink_abs_path)
                     _create_symlink_to_dir(symlink_abs_path, expected_conf_dir_path)
             elif os.path.lexists(symlink_abs_path):
                 # Never delete a real file/dir:
@@ -6211,7 +6226,7 @@ def _configure_primer_file_log_handler(
 """,
             )
 
-        file_handler = logging.FileHandler(log_file_abs_path)
+        file_handler = logging.FileHandler(log_file_abs_path, encoding=_ConfConstGeneral.encoding_text)
         assert file_handler is not None
         file_handler.addFilter(_StateStrideFilter())
         file_handler.setFormatter(_PrimerFileLogFormatter())
@@ -6448,7 +6463,7 @@ def _get_shell_command_line(arg_list: list[str]):
 
 
 def _read_json_file(file_path: str) -> dict:
-    with open(file_path, "r", encoding="utf-8") as file_obj:
+    with open(file_path, "r", encoding=_ConfConstGeneral.encoding_text) as file_obj:
         return json.load(file_obj)
 ########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 
@@ -6456,7 +6471,7 @@ def _write_json_file(
     file_path: str,
     file_data: dict,
 ) -> None:
-    with open(file_path, "w", encoding="utf-8") as file_obj:
+    with open(file_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as file_obj:
         json.dump(
             file_data,
             file_obj,
@@ -6466,7 +6481,7 @@ def _write_json_file(
 
 
 def _read_text_file(file_path: str) -> str:
-    with open(file_path, "r", encoding="utf-8") as file_obj:
+    with open(file_path, "r", encoding=_ConfConstGeneral.encoding_text) as file_obj:
         return file_obj.read()
 
 
@@ -6474,7 +6489,7 @@ def _write_text_file(
     file_path: str,
     file_data: str,
 ) -> None:
-    with open(file_path, "w", encoding="utf-8") as file_obj:
+    with open(file_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as file_obj:
         file_obj.write(file_data)
 ########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 
@@ -6550,7 +6565,7 @@ def _is_venv() -> bool:
 ########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 
 def _is_uv_venv(venv_cfg_file_abs_path: str) -> bool:
-    with open(venv_cfg_file_abs_path, "r") as cfg_file:
+    with open(venv_cfg_file_abs_path, "r", encoding=_ConfConstGeneral.encoding_text) as cfg_file:
         for file_line in cfg_file:
             if file_line.strip().startswith(f"{_ConfConstGeneral.name_uv_package} ="):
                 return True
@@ -6935,10 +6950,12 @@ def _generate_entry_script_content(
         )
         env_vars_lines = textwrap.indent(env_vars_lines, "    ")
 
+    # The script is versioned and shared across platforms: `/` also works on Windows (and `\` would be an escape in a string literal):
     proto_kernel_rel_path = os.path.relpath(
         proto_kernel_abs_path,
         os.path.dirname(entry_script_abs_path),
     )
+    proto_kernel_rel_path = pathlib.PurePath(proto_kernel_rel_path).as_posix()
 
     # FT_56_85_65_41.generated_boilerplate.md:
     # Built as a list of lines to survive stamped boilerplate lines.

@@ -18,6 +18,7 @@ from local_test.integrated_helper import (
     test_pyproject_src_dir_rel_path,
 )
 from protoprimer.primer_kernel import (
+    _ConfConstGeneral,
     _ConfConstClient,
     _ConfConstEnv,
     _ConfConstInput,
@@ -82,7 +83,7 @@ def test_prime_env(tmp_path: pathlib.Path):
         f"{cmd_prime_env.__name__}",
         f"{custom_main.__name__}",
     )
-    with open(prime_env_script_abs_path, "w") as f:
+    with open(prime_env_script_abs_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as f:
         f.write(prime_env_script_content)
     prime_env_script_abs_path.chmod(prime_env_script_abs_path.stat().st_mode | stat.S_IEXEC)
 
@@ -97,7 +98,7 @@ def test_prime_env(tmp_path: pathlib.Path):
         hooks:
         -   id: trailing-whitespace
     """
-    with open(conf_client_dir_abs_path / "pre_commit.yaml", "w") as f:
+    with open(conf_client_dir_abs_path / "pre_commit.yaml", "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as f:
         f.write(pre_commit_config_content)
 
     # ===

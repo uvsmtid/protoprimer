@@ -115,7 +115,7 @@ def test_start_app_from_env_default(tmp_path: pathlib.Path):
         f"{cmd_start_app_example.custom_start_app_main.__name__}",
         {},
     )
-    with open(start_app_script_abs_path, "w") as f:
+    with open(start_app_script_abs_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as f:
         f.write(start_app_script_content)
     start_app_script_abs_path.chmod(start_app_script_abs_path.stat().st_mode | stat.S_IEXEC)
 
@@ -246,7 +246,7 @@ def test_app_started_from_env_special(tmp_path: pathlib.Path):
         f"{cmd_start_app_example.custom_start_app_main.__name__}",
         {},
     )
-    with open(start_app_script_abs_path, "w") as f:
+    with open(start_app_script_abs_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as f:
         f.write(start_app_script_content)
     start_app_script_abs_path.chmod(start_app_script_abs_path.stat().st_mode | stat.S_IEXEC)
 
@@ -383,7 +383,7 @@ def test_app_started_with_symlink_to_env_special_but_config_to_env_common(
         f"{cmd_start_app_example.custom_start_app_main.__name__}",
         {},
     )
-    with open(start_app_script_abs_path, "w") as f:
+    with open(start_app_script_abs_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as f:
         f.write(start_app_script_content)
     start_app_script_abs_path.chmod(start_app_script_abs_path.stat().st_mode | stat.S_IEXEC)
 

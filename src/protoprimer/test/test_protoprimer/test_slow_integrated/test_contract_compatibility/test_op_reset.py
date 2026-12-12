@@ -81,7 +81,7 @@ def test_op_reset(tmp_path: pathlib.Path):
 
     package_name = "pyfakefs"
     constraints_file = conf_env_dir_abs_path / _ConfConstEnv.default_version_constraints_file_basename
-    constraints_file.write_text(f"{package_name}==5.7.4")
+    constraints_file.write_text(f"{package_name}==5.7.4", encoding=_ConfConstGeneral.encoding_text)
 
     # when:
 

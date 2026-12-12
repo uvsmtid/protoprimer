@@ -12,6 +12,7 @@ from unittest.mock import (
 import pytest
 from local_doc import cmd_generate_preview_image
 from local_test.repo_tree import change_to_known_repo_path
+from protoprimer.primer_kernel import _ConfConstGeneral
 
 _png_signature = b"\x89PNG\r\n\x1a\n"
 
@@ -25,7 +26,7 @@ def _create_ref_root(ref_root_path: Path) -> None:
     ]:
         svg_abs_path = ref_root_path / svg_rel_path
         svg_abs_path.parent.mkdir(parents=True, exist_ok=True)
-        svg_abs_path.write_text(svg_text)
+        svg_abs_path.write_text(svg_text, encoding=_ConfConstGeneral.encoding_text)
 
 
 def _list_png_chunk_types(png_path: Path) -> list[str]:
@@ -90,7 +91,7 @@ def test_parse_svg_width_missing_raises() -> None:
 def test_build_commands(tmp_path: Path) -> None:
     # given:
     shell_snippet_svg_path = tmp_path / "shell_snippet.svg"
-    shell_snippet_svg_path.write_text(_shell_snippet_svg)
+    shell_snippet_svg_path.write_text(_shell_snippet_svg, encoding=_ConfConstGeneral.encoding_text)
 
     # when:
     command_args_list = cmd_generate_preview_image.build_commands(

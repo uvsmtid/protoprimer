@@ -159,7 +159,7 @@ def test_shell_does_not_reinstall_dependencies(tmp_path: Path):
 
     package_name = "pyfakefs"
     constraints_file = conf_env_dir_abs_path / _ConfConstEnv.default_version_constraints_file_basename
-    constraints_file.write_text(f"{package_name}==5.7.4")
+    constraints_file.write_text(f"{package_name}==5.7.4", encoding=_ConfConstGeneral.encoding_text)
 
     # Bootstrap the env before running `shell` - it assumes `venv` already exists:
     run_primer_main([str(proto_kernel_abs_path)])
