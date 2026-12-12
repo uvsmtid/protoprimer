@@ -1,5 +1,5 @@
 {
-    "local_conf_symlink_rel_path": "lconf",
+    "local_conf_pointer_rel_path": "lconf",
     "default_env_dir_rel_path": "dst/default_env",
     "env_selector_file_rel_path": "src/proto_code/env_selector.py",
 

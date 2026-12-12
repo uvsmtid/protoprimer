@@ -14,7 +14,7 @@ from protoprimer.primer_kernel import ConfField
 frozen_conf_field_values = [
     "ref_root_dir_rel_path",
     "global_conf_dir_rel_path",
-    "local_conf_symlink_rel_path",
+    "local_conf_pointer_rel_path",
     "default_env_dir_rel_path",
     "env_selector_file_rel_path",
     "required_python_version",

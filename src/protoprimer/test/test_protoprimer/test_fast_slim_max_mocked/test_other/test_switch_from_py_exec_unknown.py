@@ -80,7 +80,7 @@ class ThisTestClass(BasePyfakefsTestClass):
         )
 
         client_conf_data = {
-            ConfField.field_local_conf_symlink_rel_path.value: _ConfConstClient.default_dir_rel_path_leap_env_link_name,
+            ConfField.field_local_conf_pointer_rel_path.value: _ConfConstClient.default_dir_rel_path_leap_env_link_name,
             ConfField.field_default_env_dir_rel_path.value: default_env_dir_rel_path,
         }
         _write_json_file(

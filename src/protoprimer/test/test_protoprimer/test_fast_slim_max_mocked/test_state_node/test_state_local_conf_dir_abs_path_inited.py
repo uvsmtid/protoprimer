@@ -50,395 +50,149 @@ class ThisTestClass(BasePyfakefsTestClass):
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_success_when_conf_symlink_exists_and_target_dst_dir_unspecified(
+    def test_success_when_pointer_is_nested(
         self,
-        mock_state_selected_env_dir_rel_path_inited,
-        mock_state_ref_root_dir_abs_path_inited,
-        mock_state_client_conf_file_data_loaded,
+        mock_selected,
+        mock_ref_root,
+        mock_client_conf,
     ):
-
         # given:
-
-        assert_parent_factories_mocked(
-            self.env_ctx,
-            _EnvState.state_local_conf_dir_abs_path_inited.name,
-        )
-
-        mock_client_dir = "/mock_client_dir"
-        self.fs.create_dir(mock_client_dir)
-        os.chdir(mock_client_dir)
-
-        primer_conf_data = {
-            ConfField.field_ref_root_dir_rel_path.value: ".",
-            ConfField.field_global_conf_dir_rel_path.value: _ConfConstPrimer.default_client_conf_dir_rel_path,
-        }
-        _write_json_file(
-            os.path.join(mock_client_dir, _ConfConstInput.default_file_basename_conf_primer),
-            primer_conf_data,
-        )
-
-        mock_state_ref_root_dir_abs_path_inited.return_value.eval_own_state.return_value = mock_client_dir
-        mock_state_client_conf_file_data_loaded.return_value.eval_own_state.return_value = {ConfField.field_local_conf_symlink_rel_path.value: _ConfConstClient.default_dir_rel_path_leap_env_link_name}
-
-        state_local_conf_dir_abs_path_inited = os.path.join(
-            mock_client_dir,
-            _ConfConstClient.default_dir_rel_path_leap_env_link_name,
-        )
-        mock_target_dir = os.path.join(
-            "target_dir",
-        )
-        self.fs.create_dir(mock_target_dir)
-        self.fs.create_symlink(
-            state_local_conf_dir_abs_path_inited,
-            mock_target_dir,
-        )
-        client_script_basename = "client_script.py"
-        test_args = [
-            client_script_basename,
-        ]
-
-        mock_state_selected_env_dir_rel_path_inited.return_value.eval_own_state.return_value = mock_target_dir
+        pointer_abs_path = self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_boot, "target_dir", "target_dir", pointer_rel_path="conf/lconf")
 
         # when:
+        result = self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
 
-        with patch.object(sys, "argv", test_args):
-            self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
-
-        # then:
-
-        # no exception happens
+        # then: the content is relative to `ref_root` (not to the pointer dir)
+        self.assertEqual(pointer_abs_path, "/mock_client_dir/conf/lconf")
+        self.assertEqual(result, "/mock_client_dir/target_dir")
 
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_success_when_conf_symlink_exists_and_target_dst_dir_matches(
+    def test_boot_creates_nested_pointer_with_ref_root_relative_content(
         self,
-        mock_state_selected_env_dir_rel_path_inited,
-        mock_state_ref_root_dir_abs_path_inited,
-        mock_state_client_conf_file_data_loaded,
+        mock_selected,
+        mock_ref_root,
+        mock_client_conf,
     ):
-
         # given:
-
-        assert_parent_factories_mocked(
-            self.env_ctx,
-            _EnvState.state_local_conf_dir_abs_path_inited.name,
-        )
-
-        mock_client_dir = "/mock_client_dir"
-        self.fs.create_dir(mock_client_dir)
-        os.chdir(mock_client_dir)
-
-        primer_conf_data = {
-            ConfField.field_ref_root_dir_rel_path.value: ".",
-            ConfField.field_global_conf_dir_rel_path.value: _ConfConstPrimer.default_client_conf_dir_rel_path,
-        }
-        _write_json_file(
-            os.path.join(mock_client_dir, _ConfConstInput.default_file_basename_conf_primer),
-            primer_conf_data,
-        )
-        mock_state_ref_root_dir_abs_path_inited.return_value.eval_own_state.return_value = mock_client_dir
-        mock_state_client_conf_file_data_loaded.return_value.eval_own_state.return_value = {ConfField.field_local_conf_symlink_rel_path.value: _ConfConstClient.default_dir_rel_path_leap_env_link_name}
-
-        state_local_conf_dir_abs_path_inited = os.path.join(
-            mock_client_dir,
-            _ConfConstClient.default_dir_rel_path_leap_env_link_name,
-        )
-        target_dst_dir_path = os.path.join(
-            "target_dir",
-        )
-        self.fs.create_dir(target_dst_dir_path)
-        self.fs.create_symlink(
-            state_local_conf_dir_abs_path_inited,
-            target_dst_dir_path,
-        )
-        mock_state_selected_env_dir_rel_path_inited.return_value.eval_own_state.return_value = target_dst_dir_path
+        pointer_abs_path = self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_boot, "target_dir", None, pointer_rel_path="conf/lconf")
 
         # when:
-
         self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
 
         # then:
-
-        # no exception happens
+        self.assertEqual(self._read_pointer_text(pointer_abs_path), "target_dir")
 
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_failure_when_conf_symlink_exists_but_target_dst_dir_mismatches(
+    def test_failure_when_pointer_is_symlink(
         self,
-        mock_state_selected_env_dir_rel_path_inited,
-        mock_state_ref_root_dir_abs_path_inited,
-        mock_state_client_conf_file_data_loaded,
+        mock_selected,
+        mock_ref_root,
+        mock_client_conf,
     ):
-
         # given:
-
-        assert_parent_factories_mocked(
-            self.env_ctx,
-            _EnvState.state_local_conf_dir_abs_path_inited.name,
-        )
-
-        mock_client_dir = "/mock_client_dir"
-        self.fs.create_dir(mock_client_dir)
-        os.chdir(mock_client_dir)
-
-        primer_conf_data = {
-            ConfField.field_ref_root_dir_rel_path.value: ".",
-            ConfField.field_global_conf_dir_rel_path.value: _ConfConstPrimer.default_client_conf_dir_rel_path,
-        }
-        _write_json_file(
-            os.path.join(mock_client_dir, _ConfConstInput.default_file_basename_conf_primer),
-            primer_conf_data,
-        )
-        actual_target_dir = os.path.join(
-            "actual_target_dir",
-        )
-        expected_target_dir = os.path.join(
-            "expected_target_dir",
-        )
-        state_local_conf_dir_abs_path_inited = os.path.join(mock_client_dir, "lconf")
-        mock_state_ref_root_dir_abs_path_inited.return_value.eval_own_state.return_value = mock_client_dir
-        mock_state_client_conf_file_data_loaded.return_value.eval_own_state.return_value = {ConfField.field_local_conf_symlink_rel_path.value: os.path.basename(state_local_conf_dir_abs_path_inited)}
-        self.fs.create_dir(actual_target_dir)
-        self.fs.create_dir(expected_target_dir)
-        self.fs.create_symlink(
-            state_local_conf_dir_abs_path_inited,
-            actual_target_dir,
-        )
-
-        mock_state_selected_env_dir_rel_path_inited.return_value.eval_own_state.return_value = expected_target_dir
+        pointer_abs_path = self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_start, "target_dir", None)
+        self.fs.create_symlink(pointer_abs_path, "target_dir")
 
         # when:
-
         with self.assertRaises(AssertionError) as ctx:
             self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
 
         # then:
-
-        self.assertIn("not the same as the provided target", str(ctx.exception))
+        self.assertIn("is not a file", str(ctx.exception))
 
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_failure_when_conf_symlink_is_not_directory(
+    def test_failure_when_pointer_is_dir(
         self,
-        mock_state_selected_env_dir_rel_path_inited,
-        mock_state_ref_root_dir_abs_path_inited,
-        mock_state_client_conf_file_data_loaded,
+        mock_selected,
+        mock_ref_root,
+        mock_client_conf,
     ):
-
         # given:
-
-        assert_parent_factories_mocked(
-            self.env_ctx,
-            _EnvState.state_local_conf_dir_abs_path_inited.name,
-        )
-
-        mock_client_dir = "/mock_client_dir"
-        self.fs.create_dir(mock_client_dir)
-        os.chdir(mock_client_dir)
-
-        primer_conf_data = {
-            ConfField.field_ref_root_dir_rel_path.value: ".",
-            ConfField.field_global_conf_dir_rel_path.value: _ConfConstPrimer.default_client_conf_dir_rel_path,
-        }
-        _write_json_file(
-            os.path.join(mock_client_dir, _ConfConstInput.default_file_basename_conf_primer),
-            primer_conf_data,
-        )
-        mock_not_a_dir = os.path.join(
-            "file",
-        )
-        mock_state_ref_root_dir_abs_path_inited.return_value.eval_own_state.return_value = mock_client_dir
-        mock_state_client_conf_file_data_loaded.return_value.eval_own_state.return_value = {ConfField.field_local_conf_symlink_rel_path.value: _ConfConstClient.default_dir_rel_path_leap_env_link_name}
-
-        state_local_conf_dir_abs_path_inited = os.path.join(
-            mock_client_dir,
-            _ConfConstClient.default_dir_rel_path_leap_env_link_name,
-        )
-        self.fs.create_file(mock_not_a_dir)
-        self.fs.create_symlink(
-            state_local_conf_dir_abs_path_inited,
-            mock_not_a_dir,
-        )
-        mock_state_selected_env_dir_rel_path_inited.return_value.eval_own_state.return_value = mock_not_a_dir
+        pointer_abs_path = self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_start, "target_dir", None)
+        self.fs.create_dir(pointer_abs_path)
 
         # when:
-
         with self.assertRaises(AssertionError) as ctx:
             self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
 
         # then:
-
-        self.assertIn("is not a directory", str(ctx.exception))
-
-    @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
-    @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_failure_when_conf_is_not_symlink(
-        self,
-        mock_state_selected_env_dir_rel_path_inited,
-        mock_state_ref_root_dir_abs_path_inited,
-        mock_state_client_conf_file_data_loaded,
-    ):
-
-        # given:
-
-        assert_parent_factories_mocked(
-            self.env_ctx,
-            _EnvState.state_local_conf_dir_abs_path_inited.name,
-        )
-
-        mock_client_dir = "/mock_client_dir"
-        self.fs.create_dir(mock_client_dir)
-        os.chdir(mock_client_dir)
-
-        primer_conf_data = {
-            ConfField.field_ref_root_dir_rel_path.value: ".",
-            ConfField.field_global_conf_dir_rel_path.value: _ConfConstPrimer.default_client_conf_dir_rel_path,
-        }
-        _write_json_file(
-            os.path.join(mock_client_dir, _ConfConstInput.default_file_basename_conf_primer),
-            primer_conf_data,
-        )
-
-        mock_state_ref_root_dir_abs_path_inited.return_value.eval_own_state.return_value = mock_client_dir
-        mock_state_client_conf_file_data_loaded.return_value.eval_own_state.return_value = {ConfField.field_local_conf_symlink_rel_path.value: _ConfConstClient.default_dir_rel_path_leap_env_link_name}
-
-        state_local_conf_dir_abs_path_inited = os.path.join(
-            mock_client_dir,
-            _ConfConstClient.default_dir_rel_path_leap_env_link_name,
-        )
-        self.fs.create_dir(state_local_conf_dir_abs_path_inited)
-        client_script_basename = "client_script.py"
-        test_args = [
-            client_script_basename,
-        ]
-
-        mock_state_selected_env_dir_rel_path_inited.return_value.eval_own_state.return_value = "some_dir"
-
-        # when:
-
-        with patch.object(sys, "argv", test_args):
-            with self.assertRaises(AssertionError) as ctx:
-                self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
-
-        # then:
-
-        self.assertIn("is not a symlink", str(ctx.exception))
+        self.assertIn("is not a file", str(ctx.exception))
 
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_success_when_conf_symlink_is_created_if_it_is_missing_and_target_dir_is_given(
+    def test_failure_when_pointer_content_is_invalid(
         self,
-        mock_state_selected_env_dir_rel_path_inited,
-        mock_state_ref_root_dir_abs_path_inited,
-        mock_state_client_conf_file_data_loaded,
+        mock_selected,
+        mock_ref_root,
+        mock_client_conf,
     ):
+        for pointer_content, expected_message in [
+            ("", "single line"),
+            ("target_dir\nother_dir\n", "single line"),
+            ("/abs/target_dir\n", "relative to"),
+            ("missing_dir\n", "not a dir"),
+        ]:
+            with self.subTest(pointer_content=pointer_content):
+                self.env_ctx = customize_env_context()
+                # given: nothing is selected - the persisted pointer is the only choice
+                pointer_abs_path = self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_start, None, None)
+                if os.path.lexists(pointer_abs_path):
+                    os.remove(pointer_abs_path)
+                self.fs.create_file(pointer_abs_path, contents=pointer_content)
 
+                # when:
+                with self.assertRaises(AssertionError) as ctx:
+                    self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
+
+                # then:
+                self.assertIn(expected_message, str(ctx.exception))
+
+    @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
+    @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
+    @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
+    def test_reset_overwrites_pointer_with_invalid_content(
+        self,
+        mock_selected,
+        mock_ref_root,
+        mock_client_conf,
+    ):
         # given:
-
-        self.env_ctx._exec_operation = _ExecOperation.op_boot
-        assert_parent_factories_mocked(
-            self.env_ctx,
-            _EnvState.state_local_conf_dir_abs_path_inited.name,
-        )
-
-        mock_client_dir = "/mock_client_dir"
-        self.fs.create_dir(mock_client_dir)
-        os.chdir(mock_client_dir)
-
-        primer_conf_data = {
-            ConfField.field_ref_root_dir_rel_path.value: ".",
-            ConfField.field_global_conf_dir_rel_path.value: _ConfConstPrimer.default_client_conf_dir_rel_path,
-        }
-        _write_json_file(
-            os.path.join(mock_client_dir, _ConfConstInput.default_file_basename_conf_primer),
-            primer_conf_data,
-        )
-        target_dst_dir_path = os.path.join(
-            "target_dir",
-        )
-        mock_state_ref_root_dir_abs_path_inited.return_value.eval_own_state.return_value = mock_client_dir
-        mock_state_client_conf_file_data_loaded.return_value.eval_own_state.return_value = {ConfField.field_local_conf_symlink_rel_path.value: _ConfConstClient.default_dir_rel_path_leap_env_link_name}
-
-        state_local_conf_dir_abs_path_inited = os.path.join(
-            mock_client_dir,
-            _ConfConstClient.default_dir_rel_path_leap_env_link_name,
-        )
-        self.fs.create_dir(target_dst_dir_path)
-
-        mock_state_selected_env_dir_rel_path_inited.return_value.eval_own_state.return_value = target_dst_dir_path
+        pointer_abs_path = self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_reset, "selected_dir", None)
+        self.fs.create_file(pointer_abs_path, contents="missing_dir\n\nother\n")
 
         # when:
-
         self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
 
         # then:
-
-        self.assertTrue(os.path.islink(state_local_conf_dir_abs_path_inited))
-        self.assertEqual(
-            os.readlink(state_local_conf_dir_abs_path_inited),
-            target_dst_dir_path,
-        )
+        self.assertEqual(self._read_pointer_text(pointer_abs_path), "selected_dir")
 
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_success_when_conf_symlink_is_created_with_normalized_target(
+    def test_reset_fails_when_pointer_is_symlink(
         self,
-        mock_state_selected_env_dir_rel_path_inited,
-        mock_state_ref_root_dir_abs_path_inited,
-        mock_state_client_conf_file_data_loaded,
+        mock_selected,
+        mock_ref_root,
+        mock_client_conf,
     ):
-
         # given:
-
-        self.env_ctx._exec_operation = _ExecOperation.op_boot
-        assert_parent_factories_mocked(
-            self.env_ctx,
-            _EnvState.state_local_conf_dir_abs_path_inited.name,
-        )
-
-        mock_client_dir = "/mock_client_dir"
-        self.fs.create_dir(mock_client_dir)
-        os.chdir(mock_client_dir)
-
-        primer_conf_data = {
-            ConfField.field_ref_root_dir_rel_path.value: ".",
-            ConfField.field_global_conf_dir_rel_path.value: _ConfConstPrimer.default_client_conf_dir_rel_path,
-        }
-        _write_json_file(
-            os.path.join(mock_client_dir, _ConfConstInput.default_file_basename_conf_primer),
-            primer_conf_data,
-        )
-
-        target_dst_dir_path_non_normalized = "target_dir/"
-        target_dst_dir_path_normalized = "target_dir"
-        mock_state_ref_root_dir_abs_path_inited.return_value.eval_own_state.return_value = mock_client_dir
-        mock_state_client_conf_file_data_loaded.return_value.eval_own_state.return_value = {ConfField.field_local_conf_symlink_rel_path.value: _ConfConstClient.default_dir_rel_path_leap_env_link_name}
-
-        state_local_conf_dir_abs_path_inited = os.path.join(
-            mock_client_dir,
-            _ConfConstClient.default_dir_rel_path_leap_env_link_name,
-        )
-        self.fs.create_dir(target_dst_dir_path_normalized)
-
-        mock_state_selected_env_dir_rel_path_inited.return_value.eval_own_state.return_value = target_dst_dir_path_non_normalized
+        pointer_abs_path = self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_reset, "selected_dir", None)
+        self.fs.create_symlink(pointer_abs_path, "selected_dir")
 
         # when:
-
-        self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
+        with self.assertRaises(AssertionError) as ctx:
+            self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
 
         # then:
-
-        self.assertTrue(os.path.islink(state_local_conf_dir_abs_path_inited))
-        self.assertEqual(
-            os.readlink(state_local_conf_dir_abs_path_inited),
-            target_dst_dir_path_normalized,
-        )
+        self.assertIn("is not a file", str(ctx.exception))
+        self.assertTrue(os.path.islink(pointer_abs_path))
 
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
@@ -458,7 +212,7 @@ class ThisTestClass(BasePyfakefsTestClass):
         mock_ref_root = "/mock_ref_root"
         mock_state_ref_root_dir_abs_path_inited.return_value.eval_own_state.return_value = mock_ref_root
         mock_state_selected_env_dir_rel_path_inited.return_value.eval_own_state.return_value = None
-        mock_state_client_conf_file_data_loaded.return_value.eval_own_state.return_value = {}  # no symlink, no default
+        mock_state_client_conf_file_data_loaded.return_value.eval_own_state.return_value = {}  # no pointer, no default
 
         # when:
         result = self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
@@ -466,193 +220,12 @@ class ThisTestClass(BasePyfakefsTestClass):
         # then: nothing selected, nothing persisted, no default => global config dir
         self.assertEqual(result, "/mock_global_conf_dir")
 
-    @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
-    @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_success_when_conf_symlink_is_nested_and_target_matches(
-        self,
-        mock_state_selected_env_dir_rel_path_inited,
-        mock_state_ref_root_dir_abs_path_inited,
-        mock_state_client_conf_file_data_loaded,
-    ):
-        """
-        Regression test for a symlink nested under `ref_root` (e.g. `conf/env`):
-        the on-disk symlink target is relative to the symlink's own dir (`dst/default_env`),
-        while `state_selected_env_dir_rel_path_inited` is relative to `ref_root` (`conf/dst/default_env`).
-        These must be reconciled before comparing, not compared raw.
-        """
+    # noinspection PyMethodMayBeStatic
+    def _read_pointer_text(self, pointer_abs_path: str) -> str:
+        with open(pointer_abs_path, "r", encoding="utf-8") as pointer_file:
+            return pointer_file.read().strip()
 
-        # given:
-
-        assert_parent_factories_mocked(
-            self.env_ctx,
-            _EnvState.state_local_conf_dir_abs_path_inited.name,
-        )
-
-        mock_client_dir = "/mock_client_dir"
-        self.fs.create_dir(mock_client_dir)
-        os.chdir(mock_client_dir)
-
-        primer_conf_data = {
-            ConfField.field_ref_root_dir_rel_path.value: ".",
-            ConfField.field_global_conf_dir_rel_path.value: _ConfConstPrimer.default_client_conf_dir_rel_path,
-        }
-        _write_json_file(
-            os.path.join(mock_client_dir, _ConfConstInput.default_file_basename_conf_primer),
-            primer_conf_data,
-        )
-
-        nested_conf_link_rel_path = os.path.join("conf", "env")
-        # `ref_root`-relative target (as it is provided/configured):
-        ref_root_rel_target_dir = os.path.join("conf", "dst", "default_env")
-        # Same target, but relative to the symlink's own dir (`conf/`) - what must end up on disk:
-        symlink_dir_rel_target_dir = os.path.join("dst", "default_env")
-
-        mock_state_ref_root_dir_abs_path_inited.return_value.eval_own_state.return_value = mock_client_dir
-        mock_state_client_conf_file_data_loaded.return_value.eval_own_state.return_value = {ConfField.field_local_conf_symlink_rel_path.value: nested_conf_link_rel_path}
-
-        state_local_conf_dir_abs_path_inited = os.path.join(
-            mock_client_dir,
-            nested_conf_link_rel_path,
-        )
-        self.fs.create_dir(os.path.join(mock_client_dir, "conf", "dst", "default_env"))
-        self.fs.create_symlink(
-            state_local_conf_dir_abs_path_inited,
-            symlink_dir_rel_target_dir,
-        )
-
-        mock_state_selected_env_dir_rel_path_inited.return_value.eval_own_state.return_value = ref_root_rel_target_dir
-
-        # when:
-
-        self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
-
-        # then:
-
-        # no exception happens
-
-    @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
-    @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_failure_when_conf_symlink_is_nested_and_target_mismatches(
-        self,
-        mock_state_selected_env_dir_rel_path_inited,
-        mock_state_ref_root_dir_abs_path_inited,
-        mock_state_client_conf_file_data_loaded,
-    ):
-
-        # given:
-
-        assert_parent_factories_mocked(
-            self.env_ctx,
-            _EnvState.state_local_conf_dir_abs_path_inited.name,
-        )
-
-        mock_client_dir = "/mock_client_dir"
-        self.fs.create_dir(mock_client_dir)
-        os.chdir(mock_client_dir)
-
-        primer_conf_data = {
-            ConfField.field_ref_root_dir_rel_path.value: ".",
-            ConfField.field_global_conf_dir_rel_path.value: _ConfConstPrimer.default_client_conf_dir_rel_path,
-        }
-        _write_json_file(
-            os.path.join(mock_client_dir, _ConfConstInput.default_file_basename_conf_primer),
-            primer_conf_data,
-        )
-
-        nested_conf_link_rel_path = os.path.join("conf", "env")
-        ref_root_rel_target_dir = os.path.join("conf", "dst", "default_env")
-        actual_symlink_dir_rel_target_dir = os.path.join("dst", "other_env")
-
-        mock_state_ref_root_dir_abs_path_inited.return_value.eval_own_state.return_value = mock_client_dir
-        mock_state_client_conf_file_data_loaded.return_value.eval_own_state.return_value = {ConfField.field_local_conf_symlink_rel_path.value: nested_conf_link_rel_path}
-
-        state_local_conf_dir_abs_path_inited = os.path.join(
-            mock_client_dir,
-            nested_conf_link_rel_path,
-        )
-        self.fs.create_dir(os.path.join(mock_client_dir, "conf", "dst", "default_env"))
-        self.fs.create_dir(os.path.join(mock_client_dir, "conf", "dst", "other_env"))
-        self.fs.create_symlink(
-            state_local_conf_dir_abs_path_inited,
-            actual_symlink_dir_rel_target_dir,
-        )
-
-        mock_state_selected_env_dir_rel_path_inited.return_value.eval_own_state.return_value = ref_root_rel_target_dir
-
-        # when:
-
-        with self.assertRaises(AssertionError) as ctx:
-            self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
-
-        # then:
-
-        self.assertIn("not the same as the provided target", str(ctx.exception))
-
-    @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
-    @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_success_when_conf_symlink_is_nested_and_created_with_dir_relative_target(
-        self,
-        mock_state_selected_env_dir_rel_path_inited,
-        mock_state_ref_root_dir_abs_path_inited,
-        mock_state_client_conf_file_data_loaded,
-    ):
-        """
-        When the symlink itself lives in a subdir of `ref_root`, the target written on disk
-        must be relative to that subdir, not to `ref_root`.
-        """
-
-        # given:
-
-        self.env_ctx._exec_operation = _ExecOperation.op_boot
-        assert_parent_factories_mocked(
-            self.env_ctx,
-            _EnvState.state_local_conf_dir_abs_path_inited.name,
-        )
-
-        mock_client_dir = "/mock_client_dir"
-        self.fs.create_dir(mock_client_dir)
-        os.chdir(mock_client_dir)
-
-        primer_conf_data = {
-            ConfField.field_ref_root_dir_rel_path.value: ".",
-            ConfField.field_global_conf_dir_rel_path.value: _ConfConstPrimer.default_client_conf_dir_rel_path,
-        }
-        _write_json_file(
-            os.path.join(mock_client_dir, _ConfConstInput.default_file_basename_conf_primer),
-            primer_conf_data,
-        )
-
-        nested_conf_link_rel_path = os.path.join("conf", "env")
-        ref_root_rel_target_dir = os.path.join("conf", "dst", "default_env")
-        symlink_dir_rel_target_dir = os.path.join("dst", "default_env")
-
-        mock_state_ref_root_dir_abs_path_inited.return_value.eval_own_state.return_value = mock_client_dir
-        mock_state_client_conf_file_data_loaded.return_value.eval_own_state.return_value = {ConfField.field_local_conf_symlink_rel_path.value: nested_conf_link_rel_path}
-
-        state_local_conf_dir_abs_path_inited = os.path.join(
-            mock_client_dir,
-            nested_conf_link_rel_path,
-        )
-        self.fs.create_dir(os.path.join(mock_client_dir, "conf", "dst", "default_env"))
-
-        mock_state_selected_env_dir_rel_path_inited.return_value.eval_own_state.return_value = ref_root_rel_target_dir
-
-        # when:
-
-        self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
-
-        # then:
-
-        self.assertTrue(os.path.islink(state_local_conf_dir_abs_path_inited))
-        self.assertEqual(
-            os.readlink(state_local_conf_dir_abs_path_inited),
-            symlink_dir_rel_target_dir,
-        )
-
-    def _given_env_with_persisted_symlink(
+    def _given_env_with_persisted_pointer(
         self,
         mock_state_selected_env_dir_rel_path_inited,
         mock_state_ref_root_dir_abs_path_inited,
@@ -661,11 +234,12 @@ class ThisTestClass(BasePyfakefsTestClass):
         selected_env_dir_rel_path: typing.Optional[str],
         persisted_env_dir_rel_path: typing.Optional[str],
         default_env_dir_rel_path: typing.Optional[str] = None,
+        pointer_rel_path: str = _ConfConstClient.default_dir_rel_path_leap_env_link_name,
     ) -> str:
         """
-        Set up `ref_root` with `selected` and `persisted` env dirs (the latter is `None` if the symlink is missing).
+        Set up `ref_root` with `selected` and `persisted` env dirs (the latter is `None` if the pointer is missing).
 
-        Returns the symlink abs path.
+        Returns the pointer abs path.
         """
         # NOTE: the node is instantiated (and cached) lazily, set the exec operation before:
         self.env_ctx._exec_operation = exec_operation
@@ -680,26 +254,28 @@ class ThisTestClass(BasePyfakefsTestClass):
             self.fs.create_dir(mock_client_dir)
         os.chdir(mock_client_dir)
 
-        symlink_abs_path = os.path.join(
+        pointer_abs_path = os.path.join(
             mock_client_dir,
-            _ConfConstClient.default_dir_rel_path_leap_env_link_name,
+            pointer_rel_path,
         )
+        if not os.path.exists(os.path.dirname(pointer_abs_path)):
+            self.fs.create_dir(os.path.dirname(pointer_abs_path))
         for env_dir_rel_path in [selected_env_dir_rel_path, persisted_env_dir_rel_path, default_env_dir_rel_path]:
             if env_dir_rel_path is not None and not os.path.exists(env_dir_rel_path):
                 self.fs.create_dir(env_dir_rel_path)
-        if persisted_env_dir_rel_path is not None and not os.path.lexists(symlink_abs_path):
-            self.fs.create_symlink(
-                symlink_abs_path,
-                persisted_env_dir_rel_path,
+        if persisted_env_dir_rel_path is not None and not os.path.lexists(pointer_abs_path):
+            self.fs.create_file(
+                pointer_abs_path,
+                contents=f"{persisted_env_dir_rel_path}\n",
             )
 
         mock_state_ref_root_dir_abs_path_inited.return_value.eval_own_state.return_value = mock_client_dir
-        client_conf_data = {ConfField.field_local_conf_symlink_rel_path.value: _ConfConstClient.default_dir_rel_path_leap_env_link_name}
+        client_conf_data = {ConfField.field_local_conf_pointer_rel_path.value: pointer_rel_path}
         if default_env_dir_rel_path is not None:
             client_conf_data[ConfField.field_default_env_dir_rel_path.value] = default_env_dir_rel_path
         mock_state_client_conf_file_data_loaded.return_value.eval_own_state.return_value = client_conf_data
         mock_state_selected_env_dir_rel_path_inited.return_value.eval_own_state.return_value = selected_env_dir_rel_path
-        return symlink_abs_path
+        return pointer_abs_path
 
     # noinspection PyMethodMayBeStatic
     def test_factory_selects_node_by_exec_operation(self):
@@ -720,40 +296,40 @@ class ThisTestClass(BasePyfakefsTestClass):
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_strict_returns_direct_env_dir_not_symlink_when_persisted_matches(
+    def test_strict_returns_direct_env_dir_not_pointer_when_persisted_matches(
         self,
         mock_selected,
         mock_ref_root,
         mock_client_conf,
     ):
         # given:
-        symlink_abs_path = self._given_env_with_persisted_symlink(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_boot, "target_dir", "target_dir")
+        pointer_abs_path = self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_boot, "target_dir", "target_dir")
 
         # when:
         result = self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
 
         # then:
         self.assertEqual(result, "/mock_client_dir/target_dir")
-        self.assertNotEqual(result, symlink_abs_path)
+        self.assertNotEqual(result, pointer_abs_path)
 
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_strict_creates_symlink_and_returns_direct_env_dir_when_not_persisted(
+    def test_strict_creates_pointer_and_returns_direct_env_dir_when_not_persisted(
         self,
         mock_selected,
         mock_ref_root,
         mock_client_conf,
     ):
         # given:
-        symlink_abs_path = self._given_env_with_persisted_symlink(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_boot, "target_dir", None)
+        pointer_abs_path = self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_boot, "target_dir", None)
 
         # when:
         result = self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
 
         # then:
         self.assertEqual(result, "/mock_client_dir/target_dir")
-        self.assertEqual(os.readlink(symlink_abs_path), "target_dir")
+        self.assertEqual(self._read_pointer_text(pointer_abs_path), "target_dir")
 
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
@@ -771,141 +347,140 @@ class ThisTestClass(BasePyfakefsTestClass):
         ]:
             with self.subTest(exec_operation=exec_operation):
                 self.env_ctx = customize_env_context()
-                self._given_env_with_persisted_symlink(mock_selected, mock_ref_root, mock_client_conf, exec_operation, "selected_dir", "persisted_dir")
+                self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, exec_operation, "selected_dir", "persisted_dir")
 
                 with self.assertRaises(AssertionError) as ctx:
                     self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
 
-                self.assertIn("not the same as the provided target", str(ctx.exception))
+                self.assertIn("not the same as the provided path", str(ctx.exception))
 
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_reset_overwrites_persisted_symlink_on_mismatch(
+    def test_reset_overwrites_persisted_pointer_on_mismatch(
         self,
         mock_selected,
         mock_ref_root,
         mock_client_conf,
     ):
         # given:
-        symlink_abs_path = self._given_env_with_persisted_symlink(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_reset, "selected_dir", "persisted_dir")
+        pointer_abs_path = self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_reset, "selected_dir", "persisted_dir")
 
         # when:
         result = self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
 
         # then:
-        self.assertEqual(os.readlink(symlink_abs_path), "selected_dir")
+        self.assertEqual(self._read_pointer_text(pointer_abs_path), "selected_dir")
         self.assertEqual(result, "/mock_client_dir/selected_dir")
 
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_reset_keeps_persisted_symlink_on_match(
+    def test_reset_keeps_persisted_pointer_on_match(
         self,
         mock_selected,
         mock_ref_root,
         mock_client_conf,
     ):
         # given:
-        symlink_abs_path = self._given_env_with_persisted_symlink(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_reset, "target_dir", "target_dir")
+        pointer_abs_path = self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_reset, "target_dir", "target_dir")
 
         # when:
         result = self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
 
         # then:
-        self.assertEqual(os.readlink(symlink_abs_path), "target_dir")
+        self.assertEqual(self._read_pointer_text(pointer_abs_path), "target_dir")
         self.assertEqual(result, "/mock_client_dir/target_dir")
 
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_reset_creates_symlink_when_not_persisted(
+    def test_reset_creates_pointer_when_not_persisted(
         self,
         mock_selected,
         mock_ref_root,
         mock_client_conf,
     ):
         # given:
-        symlink_abs_path = self._given_env_with_persisted_symlink(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_reset, "selected_dir", None)
+        pointer_abs_path = self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_reset, "selected_dir", None)
 
         # when:
         self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
 
         # then:
-        self.assertEqual(os.readlink(symlink_abs_path), "selected_dir")
+        self.assertEqual(self._read_pointer_text(pointer_abs_path), "selected_dir")
 
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_reset_never_deletes_real_dir_in_place_of_symlink(
+    def test_reset_never_deletes_real_dir_in_place_of_pointer(
         self,
         mock_selected,
         mock_ref_root,
         mock_client_conf,
     ):
         # given:
-        symlink_abs_path = self._given_env_with_persisted_symlink(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_reset, "selected_dir", None)
-        self.fs.create_dir(symlink_abs_path)
+        pointer_abs_path = self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_reset, "selected_dir", None)
+        self.fs.create_dir(pointer_abs_path)
 
         # when:
         with self.assertRaises(AssertionError) as ctx:
             self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
 
         # then:
-        self.assertIn("is not a symlink", str(ctx.exception))
-        self.assertTrue(os.path.isdir(symlink_abs_path))
-        self.assertFalse(os.path.islink(symlink_abs_path))
+        self.assertIn("is not a file", str(ctx.exception))
+        self.assertTrue(os.path.isdir(pointer_abs_path))
 
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_eval_ignores_persisted_symlink_on_mismatch(
+    def test_eval_ignores_persisted_pointer_on_mismatch(
         self,
         mock_selected,
         mock_ref_root,
         mock_client_conf,
     ):
         # given:
-        symlink_abs_path = self._given_env_with_persisted_symlink(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_eval, "selected_dir", "persisted_dir")
+        pointer_abs_path = self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_eval, "selected_dir", "persisted_dir")
 
         # when:
         result = self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
 
         # then:
         self.assertEqual(result, "/mock_client_dir/selected_dir")
-        self.assertEqual(os.readlink(symlink_abs_path), "persisted_dir")
+        self.assertEqual(self._read_pointer_text(pointer_abs_path), "persisted_dir")
 
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_eval_does_not_create_symlink_when_not_persisted(
+    def test_eval_does_not_create_pointer_when_not_persisted(
         self,
         mock_selected,
         mock_ref_root,
         mock_client_conf,
     ):
         # given:
-        symlink_abs_path = self._given_env_with_persisted_symlink(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_eval, "selected_dir", None)
+        pointer_abs_path = self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_eval, "selected_dir", None)
 
         # when:
         result = self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
 
         # then:
         self.assertEqual(result, "/mock_client_dir/selected_dir")
-        self.assertFalse(os.path.lexists(symlink_abs_path))
+        self.assertFalse(os.path.lexists(pointer_abs_path))
 
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_eval_works_when_entry_is_not_a_symlink(
+    def test_eval_works_when_entry_is_not_a_pointer(
         self,
         mock_selected,
         mock_ref_root,
         mock_client_conf,
     ):
         # given:
-        symlink_abs_path = self._given_env_with_persisted_symlink(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_eval, "selected_dir", None)
-        self.fs.create_dir(symlink_abs_path)
+        pointer_abs_path = self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_eval, "selected_dir", None)
+        self.fs.create_dir(pointer_abs_path)
 
         # when:
         result = self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
@@ -916,7 +491,7 @@ class ThisTestClass(BasePyfakefsTestClass):
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_nothing_selected_uses_persisted_symlink_value_for_all_ops(
+    def test_nothing_selected_uses_persisted_pointer_value_for_all_ops(
         self,
         mock_selected,
         mock_ref_root,
@@ -933,13 +508,13 @@ class ThisTestClass(BasePyfakefsTestClass):
         ]:
             with self.subTest(exec_operation=exec_operation):
                 self.env_ctx = customize_env_context()
-                symlink_abs_path = self._given_env_with_persisted_symlink(mock_selected, mock_ref_root, mock_client_conf, exec_operation, None, "persisted_dir", default_env_dir_rel_path="default_dir")
+                pointer_abs_path = self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, exec_operation, None, "persisted_dir", default_env_dir_rel_path="default_dir")
 
                 result = self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
 
                 # the default is only a fallback - the persisted value wins and the link is untouched:
                 self.assertEqual(result, "/mock_client_dir/persisted_dir")
-                self.assertEqual(os.readlink(symlink_abs_path), "persisted_dir")
+                self.assertEqual(self._read_pointer_text(pointer_abs_path), "persisted_dir")
 
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
@@ -961,16 +536,16 @@ class ThisTestClass(BasePyfakefsTestClass):
         ]:
             with self.subTest(exec_operation=exec_operation):
                 self.env_ctx = customize_env_context()
-                symlink_abs_path = self._given_env_with_persisted_symlink(mock_selected, mock_ref_root, mock_client_conf, exec_operation, None, None, default_env_dir_rel_path="default_dir")
-                if os.path.lexists(symlink_abs_path):
-                    os.remove(symlink_abs_path)
+                pointer_abs_path = self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, exec_operation, None, None, default_env_dir_rel_path="default_dir")
+                if os.path.lexists(pointer_abs_path):
+                    os.remove(pointer_abs_path)
 
                 result = self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
 
                 self.assertEqual(result, "/mock_client_dir/default_dir")
-                self.assertEqual(os.path.islink(symlink_abs_path), expect_link)
+                self.assertEqual(os.path.isfile(pointer_abs_path), expect_link)
                 if expect_link:
-                    self.assertEqual(os.readlink(symlink_abs_path), "default_dir")
+                    self.assertEqual(self._read_pointer_text(pointer_abs_path), "default_dir")
 
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
@@ -990,19 +565,19 @@ class ThisTestClass(BasePyfakefsTestClass):
         ]:
             with self.subTest(exec_operation=exec_operation):
                 self.env_ctx = customize_env_context()
-                symlink_abs_path = self._given_env_with_persisted_symlink(mock_selected, mock_ref_root, mock_client_conf, exec_operation, None, None)
-                if os.path.lexists(symlink_abs_path):
-                    os.remove(symlink_abs_path)
+                pointer_abs_path = self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, exec_operation, None, None)
+                if os.path.lexists(pointer_abs_path):
+                    os.remove(pointer_abs_path)
 
                 result = self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
 
                 self.assertEqual(result, "/mock_global_conf_dir")
-                self.assertFalse(os.path.lexists(symlink_abs_path))
+                self.assertFalse(os.path.lexists(pointer_abs_path))
 
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_read_ops_do_not_create_symlink_for_selected_env(
+    def test_read_ops_do_not_create_pointer_for_selected_env(
         self,
         mock_selected,
         mock_ref_root,
@@ -1015,26 +590,26 @@ class ThisTestClass(BasePyfakefsTestClass):
         ]:
             with self.subTest(exec_operation=exec_operation):
                 self.env_ctx = customize_env_context()
-                symlink_abs_path = self._given_env_with_persisted_symlink(mock_selected, mock_ref_root, mock_client_conf, exec_operation, "selected_dir", None)
-                if os.path.lexists(symlink_abs_path):
-                    os.remove(symlink_abs_path)
+                pointer_abs_path = self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, exec_operation, "selected_dir", None)
+                if os.path.lexists(pointer_abs_path):
+                    os.remove(pointer_abs_path)
 
                 result = self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
 
                 self.assertEqual(result, "/mock_client_dir/selected_dir")
-                self.assertFalse(os.path.lexists(symlink_abs_path))
+                self.assertFalse(os.path.lexists(pointer_abs_path))
 
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_selected_env_is_used_when_symlink_is_not_configured(
+    def test_selected_env_is_used_when_pointer_is_not_configured(
         self,
         mock_selected,
         mock_ref_root,
         mock_client_conf,
     ):
         # given:
-        self._given_env_with_persisted_symlink(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_boot, "selected_dir", None)
+        self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_boot, "selected_dir", None)
         mock_client_conf.return_value.eval_own_state.return_value = {}
 
         # when:
@@ -1053,9 +628,9 @@ class ThisTestClass(BasePyfakefsTestClass):
         mock_client_conf,
     ):
         # given:
-        self._given_env_with_persisted_symlink(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_boot, None, None)
+        self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_boot, None, None)
         mock_client_conf.return_value.eval_own_state.return_value = {
-            ConfField.field_local_conf_symlink_rel_path.value: _ConfConstClient.default_dir_rel_path_leap_env_link_name,
+            ConfField.field_local_conf_pointer_rel_path.value: _ConfConstClient.default_dir_rel_path_leap_env_link_name,
             ConfField.field_default_env_dir_rel_path.value: "/abs/default_env",
         }
 
@@ -1077,7 +652,7 @@ class ThisTestClass(BasePyfakefsTestClass):
     ):
         # given: `_is_app` is `False` (e.g. `_EntryFunc.func_start_app`), the selected env mismatches the persisted one
         self.env_ctx._is_app = False
-        self._given_env_with_persisted_symlink(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_start, "selected_dir", "persisted_dir")
+        self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_start, "selected_dir", "persisted_dir")
 
         # when:
         result = self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
@@ -1088,14 +663,14 @@ class ThisTestClass(BasePyfakefsTestClass):
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_reset_uses_selected_env_when_symlink_is_not_configured(
+    def test_reset_uses_selected_env_when_pointer_is_not_configured(
         self,
         mock_selected,
         mock_ref_root,
         mock_client_conf,
     ):
         # given:
-        self._given_env_with_persisted_symlink(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_reset, "selected_dir", None)
+        self._given_env_with_persisted_pointer(mock_selected, mock_ref_root, mock_client_conf, _ExecOperation.op_reset, "selected_dir", None)
         mock_client_conf.return_value.eval_own_state.return_value = {}
 
         # when:

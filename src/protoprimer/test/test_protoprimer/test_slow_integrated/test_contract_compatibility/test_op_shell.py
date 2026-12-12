@@ -341,7 +341,7 @@ def test_shell_does_not_create_env_link(tmp_path: Path):
 
     run_primer_main([str(two_envs_shape.proto_kernel_abs_path)])
     assert two_envs_shape.default_venv_abs_path.exists()
-    assert os.path.islink(env_link_abs_path)
+    assert os.path.isfile(env_link_abs_path)
     os.remove(env_link_abs_path)
 
     # when:

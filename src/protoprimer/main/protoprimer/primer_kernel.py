@@ -308,7 +308,8 @@ class _FilesystemObject(enum.Enum):
 
     fs_object_dir = "dir"
 
-    fs_object_symlink = "symlink"
+    # FT_92_51_35_07.local_env_pointer.md: a file with the path to the selected env
+    fs_object_pointer = "pointer"
 
 
 class _PathType(enum.Enum):
@@ -434,7 +435,7 @@ class _PathName(enum.Enum):
     path_local_conf = f"{_ConfLeap.leap_local.value}_conf"
 
     # FT_03_31_63_70.environment_selection.md
-    # TODO: Rename to "lconf_link" (otherwise, `local_conf_symlink_rel_path` does not reflect anything about `lconf` or `leap_env`):
+    # TODO: Rename to "lconf_link" (otherwise, `local_conf_pointer_rel_path` does not reflect anything about `lconf` or `leap_env`):
     path_link_name = "link_name"
 
     path_default_env = "default_env"
@@ -549,11 +550,11 @@ class ConfField(enum.Enum):
     ####################################################################################################################
     # `_ConfLeap.leap_client`-specific
 
-    # FT_92_51_35_07.local_env_link.md: symlink name:
+    # FT_92_51_35_07.local_env_pointer.md: pointer file path:
     # state_local_conf_dir_abs_path_inited:
-    field_local_conf_symlink_rel_path = f"{_PathName.path_local_conf.value}_{_FilesystemObject.fs_object_symlink.value}_{_PathType.path_rel.value}"
+    field_local_conf_pointer_rel_path = f"{_PathName.path_local_conf.value}_{_FilesystemObject.fs_object_pointer.value}_{_PathType.path_rel.value}"
 
-    # FT_92_51_35_07.local_env_link.md: default symlink target:
+    # FT_92_51_35_07.local_env_pointer.md: default pointer content:
     # state_selected_env_dir_rel_path_inited:
     field_default_env_dir_rel_path = f"{_PathName.path_default_env.value}_{_FilesystemObject.fs_object_dir.value}_{_PathType.path_rel.value}"
 
@@ -3503,81 +3504,73 @@ class _Factory_state_selected_env_dir_rel_path_inited(_NodeFactory[_StateStride]
             return _Node_state_selected_env_dir_rel_path_inited_not_is_app(self.env_ctx)
 
 
-def _compose_local_conf_symlink_abs_path(
+def _compose_local_conf_pointer_abs_path(
     ref_root_dir_abs_path: str,
     client_conf_file_data: dict,
 ) -> str | None:
     """
-    Compose the abs path of the `local_env_link` symlink itself (not the dir it points to).
+    Compose the abs path of the `local_env_pointer` file itself (not the dir it points to).
 
-    Returns `None` if the symlink is not configured (there is nothing to persist the env in).
+    Returns `None` if the pointer is not configured (there is nothing to persist the env in).
     """
-    client_env_conf_link_name_dir_rel_path: str | None = client_conf_file_data.get(ConfField.field_local_conf_symlink_rel_path.value, None)
-    if client_env_conf_link_name_dir_rel_path is None:
+    client_env_conf_pointer_rel_path: str | None = client_conf_file_data.get(ConfField.field_local_conf_pointer_rel_path.value, None)
+    if client_env_conf_pointer_rel_path is None:
         return None
-    if os.path.isabs(client_env_conf_link_name_dir_rel_path):
-        raise AssertionError(f"Field `{ConfField.field_local_conf_symlink_rel_path.value}` cannot be absolute [{client_env_conf_link_name_dir_rel_path}]")
+    if os.path.isabs(client_env_conf_pointer_rel_path):
+        raise AssertionError(f"Field `{ConfField.field_local_conf_pointer_rel_path.value}` cannot be absolute [{client_env_conf_pointer_rel_path}]")
     return os.path.join(
         ref_root_dir_abs_path,
-        client_env_conf_link_name_dir_rel_path,
+        client_env_conf_pointer_rel_path,
     )
 
 
-def _compose_symlink_target(
+def _read_local_env_pointer_text(pointer_abs_path: str) -> str:
+    """
+    Read the content of the `local_env_pointer` file as is (stripped): it must be a regular file (a symlink is not supported).
+    """
+    if os.path.islink(pointer_abs_path) or not os.path.isfile(pointer_abs_path):
+        raise AssertionError(f"The entry [{pointer_abs_path}] is not a file.")
+    try:
+        with open(pointer_abs_path, "r", encoding="utf-8") as pointer_file:
+            return pointer_file.read().strip()
+    except (OSError, UnicodeDecodeError) as e:
+        raise AssertionError(f"Cannot read the file [{pointer_abs_path}]: {e}") from e
+
+
+def _read_local_env_dir_rel_path(
     ref_root_dir_abs_path: str,
-    selected_env_dir_rel_path: str,
-    symlink_abs_path: str,
+    pointer_abs_path: str,
 ) -> str:
     """
-    Compose the symlink target: relative to the symlink parent dir (not to `ref_root`).
+    Read and validate the normalized env dir path relative to `ref_root` from the `local_env_pointer` file.
     """
-    return os.path.normpath(
-        os.path.relpath(
-            os.path.join(ref_root_dir_abs_path, selected_env_dir_rel_path),
-            os.path.dirname(symlink_abs_path),
-        )
-    )
+    pointer_text: str = _read_local_env_pointer_text(pointer_abs_path)
+    if not pointer_text or len(pointer_text.splitlines()) != 1:
+        raise AssertionError(f"The file [{pointer_abs_path}] must contain a single line with a path to the env dir.")
+    if os.path.isabs(pointer_text):
+        raise AssertionError(f"The file [{pointer_abs_path}] must contain a path relative to `{_EnvState.state_ref_root_dir_abs_path_inited.name}`: [{pointer_text}]")
+    env_dir_rel_path: str = os.path.normpath(pointer_text)
+    env_dir_abs_path: str = os.path.join(ref_root_dir_abs_path, env_dir_rel_path)
+    if not os.path.isdir(env_dir_abs_path):
+        raise AssertionError(f"The file [{pointer_abs_path}] points to [{env_dir_rel_path}] which is not a dir [{env_dir_abs_path}].")
+    return env_dir_rel_path
 
 
-def _resolve_symlink_dir_abs_path(symlink_abs_path: str) -> str:
-    """
-    Compose the direct abs path of the dir the symlink points to: it is never accessed via the symlink path itself.
-    """
-    return os.path.normpath(
-        os.path.join(
-            os.path.dirname(symlink_abs_path),
-            os.readlink(symlink_abs_path),
-        )
-    )
-
-
-def _validate_symlink_to_dir(symlink_abs_path: str) -> None:
-    if not os.path.islink(symlink_abs_path):
-        raise AssertionError(f"The entry [{symlink_abs_path}] is not a symlink.")
-    if not os.path.isdir(symlink_abs_path):
-        raise AssertionError(f"The symlink [{symlink_abs_path}] target [{symlink_abs_path}] is not a directory.")
-
-
-def _create_symlink_to_dir(
-    symlink_abs_path: str,
-    symlink_target: str,
+def _write_local_env_pointer(
+    pointer_abs_path: str,
+    env_dir_rel_path: str,
 ) -> None:
-    os.symlink(
-        symlink_target,
-        symlink_abs_path,
-        # TODO: TODO_50_98_96_87.support_windows.md:
-        #       The target here is always a dir (`target_is_directory` is ignored on non-Windows):
-        target_is_directory=True,
-    )
+    with open(pointer_abs_path, "w", encoding="utf-8") as pointer_file:
+        pointer_file.write(f"{env_dir_rel_path}\n")
 
 
 # noinspection PyPep8Naming
 @_conditional_factory
 class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[str]):
     """
-    The state value is the direct abs path of the env config dir (no symlink).
+    The state value is the abs path of the env config dir.
 
-    Subclasses differ by how they treat the persisted symlink (selected via `_Factory_*` by `_ExecOperation`).
+    Subclasses differ by how they treat the persisted pointer file (selected via `_Factory_*` by `_ExecOperation`).
 
     FT_03_31_63_70.environment_selection.md
     """
@@ -3598,7 +3591,7 @@ class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[s
         state_client_conf_file_data_loaded: dict = self.eval_parent_state(_EnvState.state_client_conf_file_data_loaded.name)
         state_selected_env_dir_rel_path_inited: str | None = self.eval_parent_state(_EnvState.state_selected_env_dir_rel_path_inited.name)
 
-        symlink_abs_path: str | None = _compose_local_conf_symlink_abs_path(
+        pointer_abs_path: str | None = _compose_local_conf_pointer_abs_path(
             state_ref_root_dir_abs_path_inited,
             state_client_conf_file_data_loaded,
         )
@@ -3607,13 +3600,15 @@ class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[s
             return self._eval_env_dir_abs_path(
                 state_ref_root_dir_abs_path_inited,
                 state_selected_env_dir_rel_path_inited,
-                symlink_abs_path,
+                pointer_abs_path,
             )
 
         # Nothing is selected - the persisted env is the only choice:
-        if symlink_abs_path is not None and os.path.lexists(symlink_abs_path):
-            _validate_symlink_to_dir(symlink_abs_path)
-            return _resolve_symlink_dir_abs_path(symlink_abs_path)
+        if pointer_abs_path is not None and os.path.lexists(pointer_abs_path):
+            return self._compose_selected_env_dir_abs_path(
+                state_ref_root_dir_abs_path_inited,
+                _read_local_env_dir_rel_path(state_ref_root_dir_abs_path_inited, pointer_abs_path),
+            )
 
         # Nothing is persisted - fall back to the default:
         field_default_env_dir_rel_path: str | None = state_client_conf_file_data_loaded.get(ConfField.field_default_env_dir_rel_path.value, None)
@@ -3629,14 +3624,14 @@ class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[s
                 field_default_env_dir_rel_path,
                 state_ref_root_dir_abs_path_inited,
             ),
-            symlink_abs_path,
+            pointer_abs_path,
         )
 
     def _eval_env_dir_abs_path(
         self,
         ref_root_dir_abs_path: str,
         selected_env_dir_rel_path: str,
-        symlink_abs_path: str | None,
+        pointer_abs_path: str | None,
     ) -> str:
         raise NotImplementedError()
 
@@ -3657,47 +3652,29 @@ class _BaseNode_state_local_conf_dir_abs_path_inited(_AbstractCachingStateNode[s
 @_conditional_factory
 class _Node_state_local_conf_dir_abs_path_inited_read(_BaseNode_state_local_conf_dir_abs_path_inited):
     """
-    Used by all `_ExecOperation`-s which only read the persisted env (never create the symlink):
+    Used by all `_ExecOperation`-s which only read the persisted env (never create the pointer):
     a mismatch between the persisted and the selected env is a failure.
     """
 
-    _creates_symlink_if_missing: bool = False
+    _creates_pointer_if_missing: bool = False
 
     def _eval_env_dir_abs_path(
         self,
         ref_root_dir_abs_path: str,
         selected_env_dir_rel_path: str,
-        symlink_abs_path: str | None,
+        pointer_abs_path: str | None,
     ) -> str:
-        if symlink_abs_path is None:
+        if pointer_abs_path is None:
             return self._compose_selected_env_dir_abs_path(ref_root_dir_abs_path, selected_env_dir_rel_path)
 
-        if os.path.exists(symlink_abs_path):
-            _validate_symlink_to_dir(symlink_abs_path)
-            if self.env_ctx._is_app:
-                # Compare the existing link target and the configured one.
-                # NOTE: `selected_env_dir_rel_path` is relative to `ref_root_dir_abs_path`,
-                #       but a symlink target is resolved relative to the symlink's own dir - adjust before comparing:
-                conf_dir_path = os.path.normpath(os.readlink(symlink_abs_path))
-                expected_conf_dir_path = _compose_symlink_target(
-                    ref_root_dir_abs_path,
-                    selected_env_dir_rel_path,
-                    symlink_abs_path,
-                )
-                if expected_conf_dir_path != conf_dir_path:
-                    raise AssertionError(f"The symlink [{symlink_abs_path}] target [{conf_dir_path}] is not the same as the provided target [{expected_conf_dir_path}].")
-            return _resolve_symlink_dir_abs_path(symlink_abs_path)
+        if os.path.lexists(pointer_abs_path):
+            persisted_env_dir_rel_path: str = _read_local_env_dir_rel_path(ref_root_dir_abs_path, pointer_abs_path)
+            if self.env_ctx._is_app and persisted_env_dir_rel_path != selected_env_dir_rel_path:
+                raise AssertionError(f"The file [{pointer_abs_path}] content [{persisted_env_dir_rel_path}] is not the same as the provided path [{selected_env_dir_rel_path}].")
+            return self._compose_selected_env_dir_abs_path(ref_root_dir_abs_path, persisted_env_dir_rel_path)
 
-        if self._creates_symlink_if_missing:
-            # Target must be relative to the symlink's own dir, not `ref_root_dir_abs_path`:
-            _create_symlink_to_dir(
-                symlink_abs_path,
-                _compose_symlink_target(
-                    ref_root_dir_abs_path,
-                    selected_env_dir_rel_path,
-                    symlink_abs_path,
-                ),
-            )
+        if self._creates_pointer_if_missing:
+            _write_local_env_pointer(pointer_abs_path, selected_env_dir_rel_path)
         return self._compose_selected_env_dir_abs_path(ref_root_dir_abs_path, selected_env_dir_rel_path)
 
 
@@ -3708,7 +3685,7 @@ class _Node_state_local_conf_dir_abs_path_inited_boot(_Node_state_local_conf_dir
     Used by `_ExecOperation.op_boot`: same as reading, but selects (writes) the env if it is not persisted yet.
     """
 
-    _creates_symlink_if_missing: bool = True
+    _creates_pointer_if_missing: bool = True
 
 
 # noinspection PyPep8Naming
@@ -3722,26 +3699,17 @@ class _Node_state_local_conf_dir_abs_path_inited_reset(_BaseNode_state_local_con
         self,
         ref_root_dir_abs_path: str,
         selected_env_dir_rel_path: str,
-        symlink_abs_path: str | None,
+        pointer_abs_path: str | None,
     ) -> str:
-        if symlink_abs_path is not None:
-            expected_conf_dir_path = _compose_symlink_target(
-                ref_root_dir_abs_path,
-                selected_env_dir_rel_path,
-                symlink_abs_path,
-            )
-            if os.path.islink(symlink_abs_path):
-                conf_dir_path = os.path.normpath(os.readlink(symlink_abs_path))
-                if conf_dir_path != expected_conf_dir_path:
-                    _logger.info(f"overwriting symlink [{symlink_abs_path}] target [{conf_dir_path}] with [{expected_conf_dir_path}]")
-                    # TODO: TODO_50_98_96_87.support_windows.md: removing a dir symlink may need `os.rmdir` on Windows:
-                    os.remove(symlink_abs_path)
-                    _create_symlink_to_dir(symlink_abs_path, expected_conf_dir_path)
-            elif os.path.lexists(symlink_abs_path):
-                # Never delete a real file/dir:
-                raise AssertionError(f"The entry [{symlink_abs_path}] is not a symlink.")
+        if pointer_abs_path is not None:
+            if os.path.lexists(pointer_abs_path):
+                # Never overwrite anything but a file (the content is not validated: it is being replaced):
+                persisted_text: str = _read_local_env_pointer_text(pointer_abs_path)
+                if persisted_text != selected_env_dir_rel_path:
+                    _logger.info(f"overwriting file [{pointer_abs_path}] content [{persisted_text}] with [{selected_env_dir_rel_path}]")
+                    _write_local_env_pointer(pointer_abs_path, selected_env_dir_rel_path)
             else:
-                _create_symlink_to_dir(symlink_abs_path, expected_conf_dir_path)
+                _write_local_env_pointer(pointer_abs_path, selected_env_dir_rel_path)
 
         return self._compose_selected_env_dir_abs_path(ref_root_dir_abs_path, selected_env_dir_rel_path)
 
@@ -3750,14 +3718,14 @@ class _Node_state_local_conf_dir_abs_path_inited_reset(_BaseNode_state_local_con
 @_conditional_factory
 class _Node_state_local_conf_dir_abs_path_inited_eval(_BaseNode_state_local_conf_dir_abs_path_inited):
     """
-    Used by `_ExecOperation.op_eval`: a selected (or default) env overrides the persisted symlink (never read or written).
+    Used by `_ExecOperation.op_eval`: a selected (or default) env overrides the persisted pointer (never read or written).
     """
 
     def _eval_env_dir_abs_path(
         self,
         ref_root_dir_abs_path: str,
         selected_env_dir_rel_path: str,
-        symlink_abs_path: str | None,
+        pointer_abs_path: str | None,
     ) -> str:
         return self._compose_selected_env_dir_abs_path(ref_root_dir_abs_path, selected_env_dir_rel_path)
 
@@ -3805,7 +3773,7 @@ class _Node_state_local_conf_file_abs_path_inited_is_app(_BaseNode_state_local_c
 
     _parent_states = staticmethod(
         lambda: [
-            # Must precede the symlink state: the exec operation decides which `Node` that state gets:
+            # Must precede the pointer state: the exec operation decides which `Node` that state gets:
             _EnvState.state_input_exec_operation_loaded.name,
             _EnvState.state_primer_conf_file_abs_path_inited.name,
             _EnvState.state_local_conf_dir_abs_path_inited.name,
@@ -4314,7 +4282,7 @@ class _BaseNode_state_derived_conf_data_loaded(_AbstractCachingStateNode[dict]):
         ]
 
         if self._depends_on_exec_operation:
-            # Must precede the symlink state: the exec operation decides which `Node` that state gets:
+            # Must precede the pointer state: the exec operation decides which `Node` that state gets:
             parent_states.append(_EnvState.state_input_exec_operation_loaded.name)
 
         # The list parent states sorted by their definition order in `_EnvState`:

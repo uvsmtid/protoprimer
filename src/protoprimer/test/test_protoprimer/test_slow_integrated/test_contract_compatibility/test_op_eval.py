@@ -5,6 +5,8 @@ from local_test.fat_mocked_helper import (
     run_primer_main,
 )
 from local_test.integrated_helper import (
+    write_env_pointer,
+    read_env_pointer,
     create_max_leaps_shape,
     create_min_leaps_shape,
     create_two_envs_shape,
@@ -98,9 +100,9 @@ def test_op_eval_env_overrides_persisted_env_without_changing_it(tmp_path: Path)
 
     two_envs_shape = create_two_envs_shape(tmp_path)
     env_link_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_link_name
-    os.symlink(
-        two_envs_shape.default_env_dir_abs_path.name,
+    write_env_pointer(
         env_link_abs_path,
+        two_envs_shape.default_env_dir_abs_path.name,
     )
 
     # when:
@@ -118,7 +120,7 @@ def test_op_eval_env_overrides_persisted_env_without_changing_it(tmp_path: Path)
     # then:
     # the persisted env is not changed and nothing is installed:
 
-    assert os.readlink(env_link_abs_path) == two_envs_shape.default_env_dir_abs_path.name
+    assert read_env_pointer(env_link_abs_path) == two_envs_shape.default_env_dir_abs_path.name
     assert not two_envs_shape.default_venv_abs_path.exists()
     assert not two_envs_shape.special_venv_abs_path.exists()
 
@@ -174,9 +176,9 @@ def test_op_eval_with_env_selector_overrides_persisted_env_without_changing_it(t
 
     two_envs_shape = create_two_envs_shape_with_env_selector(tmp_path, "special_env")
     env_link_abs_path = two_envs_shape.ref_root_abs_path / _ConfConstClient.default_dir_rel_path_leap_env_link_name
-    os.symlink(
-        two_envs_shape.default_env_dir_abs_path.name,
+    write_env_pointer(
         env_link_abs_path,
+        two_envs_shape.default_env_dir_abs_path.name,
     )
 
     # when:
@@ -192,7 +194,7 @@ def test_op_eval_with_env_selector_overrides_persisted_env_without_changing_it(t
     # then:
     # the persisted env is not changed and nothing is installed:
 
-    assert os.readlink(env_link_abs_path) == two_envs_shape.default_env_dir_abs_path.name
+    assert read_env_pointer(env_link_abs_path) == two_envs_shape.default_env_dir_abs_path.name
     assert not two_envs_shape.default_venv_abs_path.exists()
     assert not two_envs_shape.special_venv_abs_path.exists()
 
