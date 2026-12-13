@@ -3,6 +3,11 @@ from local_repo.sub_proc_util import (
 )
 from local_test.name_assertion import assert_test_module_name_embeds_str
 from local_test.repo_tree import change_to_known_repo_path
+from local_test.case_condition import requires_posix
+
+# FT_06_21_47_71.windows_support.md:
+# The repo scripts are run directly (there is no shebang on Windows).
+pytestmark = requires_posix
 
 file_name = "pre_commit_for_all"
 

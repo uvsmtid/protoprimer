@@ -1079,7 +1079,7 @@ class _ShellType(enum.Enum):
 
 class _TargetPlatform(enum.Enum):
     """
-    Platforms targeted by the CI grid: TODO_50_98_96_87.support_windows.md
+    FT_03_31_63_70.environment_selection.md
     """
 
     # (name, is_posix):
@@ -1406,8 +1406,6 @@ def _get_shell_driver(
     shell_driver_type: type[_ShellDriverBase]
 
     if shell_abs_path is None:
-        # TODO: TODO_50_98_96_87.support_windows.md:
-        # TODO: How will it work on Windows without POSIX shell?
         shell_abs_path = "/bin/sh"
         _logger.warning(f"env var `{var_shell}` is not set - assuming [{shell_abs_path}] as default")
         shell_driver_type = _ShellDriverSh
@@ -1419,7 +1417,7 @@ def _get_shell_driver(
         shell_driver_type = _ShellDriverSh
     else:
         raise ValueError(f"env var `{var_shell}` has unknown value [{shell_abs_path}]")
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     shell_env_vars = os.environ.copy()
     _remove_protoprimer_env_vars(shell_env_vars)
     return shell_driver_type(
@@ -1428,7 +1426,7 @@ def _get_shell_driver(
         cache_dir_abs_path=cache_dir_abs_path,
         activate_venv=activate_venv,
     )
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 
 ########################################################################################################################
 
@@ -1442,7 +1440,7 @@ class _ConfConstGeneral:
 
     # Text files are UTF-8 with LF on every platform (the defaults depend on the platform):
     encoding_text = "utf-8"
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     text_eol = "\n"
 
     # Concept name of the FT_90_65_67_62.proto_code.md:
@@ -1450,7 +1448,7 @@ class _ConfConstGeneral:
 
     # The main module of the `protoprimer` package (this file):
     name_primer_kernel_module = "primer_kernel"
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     # The default name of for the client own copy of `name_primer_kernel_module` module.
     # It is a different name from `name_primer_kernel_module` to avoid name clash.
     default_proto_kernel_module = "proto_kernel"
@@ -1463,7 +1461,7 @@ class _ConfConstGeneral:
     venv_config_file_basename = "pyvenv.cfg"
 
     pytest_module = "pytest"
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     name_pip_package = "pip"
 
     name_uv_package = "uv"
@@ -1471,7 +1469,7 @@ class _ConfConstGeneral:
     curr_dir_rel_path = "."
 
     module_func_separator = ":"
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     # FT_21_75_54_18.instant_scenario.md:
     # If `--main_func` is this (empty), run `_proto_main`.
     default_proto_main = ""
@@ -1484,7 +1482,7 @@ class _ConfConstGeneral:
 
     # TODO: TODO_50_98_96_87.support_windows.md:
     is_os_windows = _get_target_platform() == _TargetPlatform.platform_windows
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     name_windows_executable_ext = ".exe"
     name_windows_script_ext = ".bat"
 
@@ -1493,7 +1491,7 @@ class _ConfConstGeneral:
     name_python_executable = f"python{name_windows_executable_ext}" if is_os_windows else "python"
     name_activate_script = f"activate{name_windows_script_ext}" if is_os_windows else "activate"
     name_uv_executable = f"uv{name_windows_executable_ext}" if is_os_windows else "uv"
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     file_rel_path_venv_bin = os.path.join(name_venv_bin_dir)
 
     file_rel_path_venv_python = os.path.join(
@@ -1505,7 +1503,7 @@ class _ConfConstGeneral:
         file_rel_path_venv_bin,
         name_activate_script,
     )
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     file_rel_path_venv_uv = os.path.join(
         file_rel_path_venv_bin,
         name_uv_executable,
@@ -1514,7 +1512,7 @@ class _ConfConstGeneral:
     # TODO: TODO_50_98_96_87.support_windows.md:
     #       Unlike a `venv`, a plain Windows `python` install has no `Scripts` dir for the interpreter itself:
     file_rel_path_base_python_bin = "" if is_os_windows else file_rel_path_venv_bin
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     log_section_delimiter = "=" * 5
 
     min_lines_between_generated_boilerplate = 20
@@ -1533,14 +1531,14 @@ class _ConfConstGeneral:
 ################################################################################
 """
     )
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     # FT_56_85_65_41.generated_boilerplate.md
     func_get_proto_kernel_generated_boilerplate_multiple_body = lambda module_obj: (
         f"""
 ########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 """
     )
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     # FT_56_85_65_41.generated_boilerplate.md
     # UC_71_59_90_97.generated_entry_script.md
     entry_script_boilerplate_begin_marker = "# <<< BEGIN: FT_56_85_65_41.generated_boilerplate"
@@ -1557,12 +1555,12 @@ class _ConfConstInput:
     """
     Constants for FT_89_41_35_82.conf_leap.md / leap_input
     """
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     file_abs_path_script = _ConfConstGeneral.input_based
     dir_abs_path_current = _ConfConstGeneral.input_based
 
     default_proto_conf_dir_rel_path: str = f"{_ConfConstGeneral.name_proto_code}"
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     conf_file_ext = "json"
 
     # Next FT_89_41_35_82.conf_leap.md: `_ConfLeap.leap_primer`:
@@ -1581,10 +1579,10 @@ class _ConfConstPrimer:
     """
     Constants for FT_89_41_35_82.conf_leap.md / leap_primer
     """
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     # TODO: TODO_32_41_01_30.review_default_client_conf_file_rel_path.md: the kernel no longer uses it as the default (it is `ref_root`).
     default_client_conf_dir_rel_path: str = f"{_ConfDst.dst_global.value}"
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     # Next FT_89_41_35_82.conf_leap.md: `_ConfLeap.leap_client`:
     default_file_basename_leap_client: str = _ConfConstInput.default_file_basename_conf_primer
 
@@ -1602,11 +1600,11 @@ class _ConfConstClient:
     """
 
     common_env_name = "common_env"
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     # FT_03_31_63_70.environment_selection.md
     # TODO: Is this used? If the pointer path is not specified, the env conf dir becomes ref root dir:
     default_dir_rel_path_leap_env_pointer_name: str = os.path.join(_ConfDst.dst_local.value)
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     # FT_59_95_81_63.tree_shape.md / max leaps shape
     default_default_env_dir_rel_path: str = os.path.join(
         # TODO: TODO_79_50_81_23.use_constant_for_dst_dir_name.md:
@@ -1624,13 +1622,13 @@ class _ConfConstClient:
     )
 
     default_pyproject_toml_basename = "pyproject.toml"
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
 
 class _ConfConstEnv:
     """
     Constants for FT_89_41_35_82.conf_leap.md / leap_env
     """
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     default_dir_rel_path_venv = str(_TopDir.dir_venv.value)
 
     default_dir_rel_path_log = str(_TopDir.dir_log.value)
@@ -1646,7 +1644,7 @@ class _ConfConstEnv:
     default_venv_driver = VenvDriverType.venv_uv.name
 
     default_version_constraints_file_basename = "constraints.txt"
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     default_project_descriptors = [
         {
             ConfField.field_build_root_dir_rel_path.value: ".",
@@ -1654,7 +1652,7 @@ class _ConfConstEnv:
             ConfField.field_install_group.value: None,
         },
     ]
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     default_install_specs = []
 
     # FT_84_11_73_28.supported_python_versions.md:
@@ -1674,13 +1672,13 @@ class _CustomArgumentParser(argparse.ArgumentParser):
         for action in self._actions:
             if isinstance(action, argparse._HelpAction):
                 action.help = "Show this help message and exit."
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     def error(
         self,
         message,
     ):
         raise ValueError(message)
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 
 def _parse_main_func(
     main_func: str,

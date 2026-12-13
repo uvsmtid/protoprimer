@@ -1,6 +1,7 @@
 import pathlib
 import subprocess
 
+from local_test.script_helper import script_args
 from local_test.integrated_helper import (
     create_plain_proto_kernel,
     switch_to_ref_root_abs_path,
@@ -29,7 +30,7 @@ def test_primer_kernel_invalid_args_fails(
     # when:
 
     sub_proc = subprocess.run(
-        command_args,
+        script_args(command_args),
         capture_output=True,
         text=True,
         check=False,  # Do not raise an exception for non-zero exit codes
