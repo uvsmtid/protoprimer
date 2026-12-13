@@ -8,7 +8,10 @@ import subprocess
 import sys
 
 from local_test.coverage_conf import installed_coverage_hook
-from protoprimer.primer_kernel import _ConfDst
+from protoprimer.primer_kernel import (
+    _ConfConstGeneral,
+    _ConfDst,
+)
 
 logger = logging.getLogger()
 
@@ -25,7 +28,7 @@ def read_tests_file(tests_file_path: str) -> list[str]:
     """
     One path per line, empty lines and lines starting with `#` are skipped.
     """
-    with open(tests_file_path, encoding="utf-8") as tests_file:
+    with open(tests_file_path, encoding=_ConfConstGeneral.encoding_text) as tests_file:
         return [line.strip() for line in tests_file if line.strip() and not line.strip().startswith("#")]
 
 

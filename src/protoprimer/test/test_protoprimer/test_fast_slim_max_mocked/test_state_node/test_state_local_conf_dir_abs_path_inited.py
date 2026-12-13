@@ -11,6 +11,8 @@ from local_test.mock_verifier import (
 from local_test.name_assertion import assert_test_module_name_embeds_str
 from protoprimer import primer_kernel
 from protoprimer.primer_kernel import (
+    _ConfConstGeneral,
+    _read_text_file,
     _BaseNode_state_local_conf_dir_abs_path_inited,
     _Factory_state_local_conf_dir_abs_path_inited,
     _Node_state_client_conf_file_data_loaded,
@@ -146,8 +148,8 @@ class ThisTestClass(BasePyfakefsTestClass):
         for pointer_content, expected_message in [
             ("", "single line"),
             ("target_dir\nother_dir\n", "single line"),
-            (_abs_path_content("target_dir") + "\n", "relative to"),
-            ("missing_dir\n", "not a dir"),
+            (_abs_path_content("target_dir") + _ConfConstGeneral.text_eol, "relative to"),
+            (f"missing_dir{_ConfConstGeneral.text_eol}", "not a dir"),
         ]:
             with self.subTest(pointer_content=pointer_content):
                 self.env_ctx = customize_env_context()
@@ -232,8 +234,7 @@ class ThisTestClass(BasePyfakefsTestClass):
 
     # noinspection PyMethodMayBeStatic
     def _read_pointer_text(self, pointer_abs_path: str) -> str:
-        with open(pointer_abs_path, "r", encoding="utf-8") as pointer_file:
-            return pointer_file.read().strip()
+        return _read_text_file(pointer_abs_path).strip()
 
     def _given_env_with_persisted_pointer(
         self,
@@ -276,7 +277,7 @@ class ThisTestClass(BasePyfakefsTestClass):
         if persisted_env_dir_rel_path is not None and not os.path.lexists(pointer_abs_path):
             self.fs.create_file(
                 pointer_abs_path,
-                contents=f"{persisted_env_dir_rel_path}\n",
+                contents=f"{persisted_env_dir_rel_path}{_ConfConstGeneral.text_eol}",
             )
 
         mock_state_ref_root_dir_abs_path_inited.return_value.eval_own_state.return_value = mock_client_dir

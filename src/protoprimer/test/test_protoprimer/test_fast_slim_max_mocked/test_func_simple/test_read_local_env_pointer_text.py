@@ -4,7 +4,11 @@ import pytest
 
 from local_test.case_condition import requires_posix
 from local_test.name_assertion import assert_test_module_name_embeds_str
-from protoprimer.primer_kernel import _read_local_env_pointer_text
+from protoprimer.primer_kernel import (
+    _ConfConstGeneral,
+    _read_local_env_pointer_text,
+    _write_text_file,
+)
 
 
 def test_relationship():
@@ -15,7 +19,7 @@ def test_relationship():
 
 def test_returns_stripped_content(tmp_path):
     pointer_path = tmp_path / "lconf"
-    pointer_path.write_text("dst/env\n", encoding="utf-8")
+    _write_text_file(str(pointer_path), f"dst/env{_ConfConstGeneral.text_eol}")
 
     assert _read_local_env_pointer_text(str(pointer_path)) == "dst/env"
 

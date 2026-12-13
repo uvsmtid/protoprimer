@@ -65,16 +65,18 @@ git commit --message "Add protoprimer as a dependency"
 ```
 
 <!--- invisible-code-block: python
+from protoprimer.primer_kernel import _ConfConstGeneral
+
 # Pin to the commit checked out here (a commit sha works for any `pip` version, unlike a branch name or `HEAD`):
 # `localhost` netloc: older `packaging` (via `setuptools` resolved for Python 3.7) rejects an empty one.
 local_repo_uri = local_repo_dir.as_uri().replace("file:///", "file://localhost/")
 some_app_pyproject_toml_path = repo_dir / "src" / "some_app" / "pyproject.toml"
-some_app_pyproject_toml_text = some_app_pyproject_toml_path.read_text()
+some_app_pyproject_toml_text = some_app_pyproject_toml_path.read_text(encoding=_ConfConstGeneral.encoding_text)
 some_app_pyproject_toml_text = some_app_pyproject_toml_text.replace(
     "protoprimer @ git+https://github.com/uvsmtid/protoprimer.git#subdirectory=src/protoprimer",
     f"protoprimer @ git+{local_repo_uri}@{local_commit_sha}#subdirectory=src/protoprimer",
 )
-some_app_pyproject_toml_path.write_text(some_app_pyproject_toml_text)
+some_app_pyproject_toml_path.write_text(some_app_pyproject_toml_text, encoding=_ConfConstGeneral.encoding_text)
 
 subprocess.run(
     ["git", "commit", "--all", "--message", "Pin `protoprimer` dependency to the current commit for this test"],
@@ -82,7 +84,7 @@ subprocess.run(
     check=True,
 )
 
-pyproject_toml_text = some_app_pyproject_toml_path.read_text()
+pyproject_toml_text = some_app_pyproject_toml_path.read_text(encoding=_ConfConstGeneral.encoding_text)
 assert "protoprimer @ git+" in pyproject_toml_text, pyproject_toml_text
 
 commit_count = subprocess.run(
@@ -117,7 +119,7 @@ Re-run the bootstrap to update:
 ```
 
 <!--- invisible-code-block: python
-proto_kernel_text_after_update = proto_kernel_copy_path.read_text()
+proto_kernel_text_after_update = proto_kernel_copy_path.read_text(encoding=_ConfConstGeneral.encoding_text)
 assert "protoprimer.primer_kernel" in proto_kernel_text_after_update
 
 # Any resulting change is confined to `proto_kernel.py` (nothing else is touched):

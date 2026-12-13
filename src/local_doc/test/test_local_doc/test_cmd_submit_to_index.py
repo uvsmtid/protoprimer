@@ -8,6 +8,7 @@ from unittest.mock import (
 
 import pytest
 from local_doc import cmd_submit_to_index
+from protoprimer.primer_kernel import _ConfConstGeneral
 
 _base_url = "https://example.com/latest/"
 
@@ -30,7 +31,7 @@ def _mock_response(
 ) -> MagicMock:
     mock_response = MagicMock()
     mock_response.status = status
-    mock_response.read.return_value = body.encode("utf-8")
+    mock_response.read.return_value = body.encode(_ConfConstGeneral.encoding_text)
     # Support `with urlopen(...) as response`:
     mock_response.__enter__.return_value = mock_response
     return mock_response
@@ -45,7 +46,7 @@ def _http_error(
         code=status,
         msg="some error",
         hdrs=None,
-        fp=io.BytesIO(body.encode("utf-8")),
+        fp=io.BytesIO(body.encode(_ConfConstGeneral.encoding_text)),
     )
 
 

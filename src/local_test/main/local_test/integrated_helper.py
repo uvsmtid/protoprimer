@@ -23,6 +23,7 @@ from protoprimer.primer_kernel import (
     ConfField,
     _TopDir,
     _parse_python_version,
+    _read_text_file,
     _write_json_file,
     _write_text_file,
 )
@@ -566,11 +567,11 @@ def write_env_pointer(
     """
     Persist the env as `local_env_pointer` does: a file with a single line (path to the env dir relative to `ref_root`).
     """
-    env_pointer_abs_path.write_text(f"{env_dir_rel_path}\n", encoding="utf-8")
+    _write_text_file(str(env_pointer_abs_path), f"{env_dir_rel_path}{_ConfConstGeneral.text_eol}")
 
 
 def read_env_pointer(
     env_pointer_abs_path: Path,
 ) -> str:
     assert env_pointer_abs_path.is_file() and not env_pointer_abs_path.is_symlink()
-    return env_pointer_abs_path.read_text(encoding="utf-8").strip()
+    return _read_text_file(str(env_pointer_abs_path)).strip()

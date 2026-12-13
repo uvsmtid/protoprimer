@@ -43,7 +43,7 @@ import typing
 
 # The release process ensures that content in this file matches the version below while tagging the release commit
 # (otherwise, if the file comes from a different commit, the version is irrelevant):
-__version__ = "0.15.0"
+__version__ = "0.15.1.dev1"
 
 _logger: logging.Logger = logging.getLogger()
 
@@ -775,7 +775,7 @@ class _VenvDriverBase:
         constraints_file_abs_path: str,
     ) -> None:
         _logger.info(f"generating version constraints file [{constraints_file_abs_path}]")
-        with open(constraints_file_abs_path, "w") as f:
+        with open(constraints_file_abs_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as f:
             subprocess.check_call(
                 self._get_pin_versions_cmd(venv_python_file_abs_path),
                 stdout=f,
@@ -1439,6 +1439,11 @@ class _ConfConstGeneral:
     name_protoprimer_package = "protoprimer"
 
     name_protoprimer_site_link = "https://protoprimer.readthedocs.io/"
+
+    # Text files are UTF-8 with LF on every platform (the defaults depend on the platform):
+    encoding_text = "utf-8"
+
+    text_eol = "\n"
 
     # Concept name of the FT_90_65_67_62.proto_code.md:
     name_proto_code = "proto_code"
@@ -3527,8 +3532,7 @@ def _read_local_env_pointer_text(pointer_abs_path: str) -> str:
     if os.path.islink(pointer_abs_path) or not os.path.isfile(pointer_abs_path):
         raise AssertionError(f"The entry [{pointer_abs_path}] is not a file.")
     try:
-        with open(pointer_abs_path, "r", encoding="utf-8") as pointer_file:
-            return pointer_file.read().strip()
+        return _read_text_file(pointer_abs_path).strip()
     except (OSError, UnicodeDecodeError) as e:
         raise AssertionError(f"Cannot read the file [{pointer_abs_path}]: {e}") from e
 
@@ -3556,8 +3560,7 @@ def _write_local_env_pointer(
     pointer_abs_path: str,
     env_dir_rel_path: str,
 ) -> None:
-    with open(pointer_abs_path, "w", encoding="utf-8") as pointer_file:
-        pointer_file.write(f"{env_dir_rel_path}\n")
+    _write_text_file(pointer_abs_path, f"{env_dir_rel_path}{_ConfConstGeneral.text_eol}")
 
 
 # noinspection PyPep8Naming
@@ -6175,7 +6178,7 @@ def _configure_primer_file_log_handler(
 """,
             )
 
-        file_handler = logging.FileHandler(log_file_abs_path)
+        file_handler = logging.FileHandler(log_file_abs_path, encoding=_ConfConstGeneral.encoding_text)
         assert file_handler is not None
         file_handler.addFilter(_StateStrideFilter())
         file_handler.setFormatter(_PrimerFileLogFormatter())
@@ -6412,7 +6415,7 @@ def _get_shell_command_line(arg_list: list[str]):
 
 
 def _read_json_file(file_path: str) -> dict:
-    with open(file_path, "r", encoding="utf-8") as file_obj:
+    with open(file_path, "r", encoding=_ConfConstGeneral.encoding_text) as file_obj:
         return json.load(file_obj)
 
 
@@ -6420,7 +6423,7 @@ def _write_json_file(
     file_path: str,
     file_data: dict,
 ) -> None:
-    with open(file_path, "w", encoding="utf-8") as file_obj:
+    with open(file_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as file_obj:
         json.dump(
             file_data,
             file_obj,
@@ -6430,7 +6433,7 @@ def _write_json_file(
 
 
 def _read_text_file(file_path: str) -> str:
-    with open(file_path, "r", encoding="utf-8") as file_obj:
+    with open(file_path, "r", encoding=_ConfConstGeneral.encoding_text) as file_obj:
         return file_obj.read()
 
 
@@ -6438,7 +6441,7 @@ def _write_text_file(
     file_path: str,
     file_data: str,
 ) -> None:
-    with open(file_path, "w", encoding="utf-8") as file_obj:
+    with open(file_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as file_obj:
         file_obj.write(file_data)
 
 
@@ -6514,7 +6517,7 @@ def _is_venv() -> bool:
 
 
 def _is_uv_venv(venv_cfg_file_abs_path: str) -> bool:
-    with open(venv_cfg_file_abs_path, "r") as cfg_file:
+    with open(venv_cfg_file_abs_path, "r", encoding=_ConfConstGeneral.encoding_text) as cfg_file:
         for file_line in cfg_file:
             if file_line.strip().startswith(f"{_ConfConstGeneral.name_uv_package} ="):
                 return True
@@ -6899,10 +6902,12 @@ def _generate_entry_script_content(
         )
         env_vars_lines = textwrap.indent(env_vars_lines, "    ")
 
+    # The script is versioned and shared across platforms: `/` also works on Windows (and `\` would be an escape in a string literal):
     proto_kernel_rel_path = os.path.relpath(
         proto_kernel_abs_path,
         os.path.dirname(entry_script_abs_path),
     )
+    proto_kernel_rel_path = pathlib.PurePath(proto_kernel_rel_path).as_posix()
 
     # FT_56_85_65_41.generated_boilerplate.md:
     # Built as a list of lines to survive stamped boilerplate lines.

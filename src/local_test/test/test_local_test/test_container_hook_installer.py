@@ -6,6 +6,7 @@ from local_test.container_hook_installer import (
     install_hook,
 )
 from local_test.name_assertion import assert_test_module_name_embeds_another_module_name
+from protoprimer.primer_kernel import _ConfConstGeneral
 
 
 def test_relationship():
@@ -17,7 +18,7 @@ def test_install_hook_copies_once(tmp_path):
     # given:
 
     hook_file = tmp_path / "hook.py"
-    hook_file.write_text("new")
+    hook_file.write_text("new", encoding=_ConfConstGeneral.encoding_text)
     stdlib_dir = tmp_path / "stdlib"
     stdlib_dir.mkdir()
 
@@ -27,15 +28,15 @@ def test_install_hook_copies_once(tmp_path):
 
     # then:
 
-    assert (stdlib_dir / "sitecustomize.py").read_text() == "new"
+    assert (stdlib_dir / "sitecustomize.py").read_text(encoding=_ConfConstGeneral.encoding_text) == "new"
 
     # when: an existing `sitecustomize.py` is not overwritten
-    (stdlib_dir / "sitecustomize.py").write_text("existing")
+    (stdlib_dir / "sitecustomize.py").write_text("existing", encoding=_ConfConstGeneral.encoding_text)
     install_hook(str(hook_file), str(stdlib_dir))
 
     # then:
 
-    assert (stdlib_dir / "sitecustomize.py").read_text() == "existing"
+    assert (stdlib_dir / "sitecustomize.py").read_text(encoding=_ConfConstGeneral.encoding_text) == "existing"
 
 
 def test_get_uv_python_dir_path_priority(monkeypatch):

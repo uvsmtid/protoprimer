@@ -5,6 +5,7 @@ from typing import (
     Type,
     Union,
 )
+from protoprimer.primer_kernel import _ConfConstGeneral
 
 
 def _get_line_number_from_source(
@@ -20,7 +21,7 @@ def _get_line_number_from_source(
     if not source_file_path:
         raise ValueError(f"Could not find source file for `{obj_name}` [{given_obj}]")
 
-    with open(source_file_path, "r") as source_file:
+    with open(source_file_path, "r", encoding=_ConfConstGeneral.encoding_text) as source_file:
         source_lines = source_file.readlines()
 
     for i, source_line in enumerate(source_lines):

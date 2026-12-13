@@ -163,6 +163,8 @@ git commit --message "Seed proto_kernel.py and pin .python-version"
 </details>
 
 <!--- invisible-code-block: python
+from protoprimer.primer_kernel import _ConfConstGeneral
+
 proto_kernel_path = repo_dir / "proto_kernel.py"
 assert proto_kernel_path.exists(), proto_kernel_path
 assert proto_kernel_path.stat().st_mode & 0o111, "not executable"
@@ -177,8 +179,8 @@ expected_python_version = subprocess.run(
     check=True,
 ).stdout.strip()
 
-assert python_version_path.read_text().strip() == expected_python_version, (
-    python_version_path.read_text()
+assert python_version_path.read_text(encoding=_ConfConstGeneral.encoding_text).strip() == expected_python_version, (
+    python_version_path.read_text(encoding=_ConfConstGeneral.encoding_text)
 )
 
 commit_count = subprocess.run(

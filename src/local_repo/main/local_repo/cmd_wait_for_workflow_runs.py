@@ -10,6 +10,8 @@ import subprocess
 import sys
 import time
 
+from protoprimer.primer_kernel import _ConfConstGeneral
+
 logger = logging.getLogger()
 
 
@@ -49,8 +51,8 @@ def find_uploading_workflow_names(
     """
 
     actions_dir_path = repo_dir_path / ".github" / "actions"
-    action_names_with_upload = {action_file_path.parent.name for action_file_path in actions_dir_path.glob("*/action.yaml") if has_parallel_upload(action_file_path.read_text(encoding="utf-8"), set())}
-    return sorted(workflow_file_path.stem for workflow_file_path in (repo_dir_path / ".github" / "workflows").glob("*.yaml") if has_parallel_upload(workflow_file_path.read_text(encoding="utf-8"), action_names_with_upload))
+    action_names_with_upload = {action_file_path.parent.name for action_file_path in actions_dir_path.glob("*/action.yaml") if has_parallel_upload(action_file_path.read_text(encoding=_ConfConstGeneral.encoding_text), set())}
+    return sorted(workflow_file_path.stem for workflow_file_path in (repo_dir_path / ".github" / "workflows").glob("*.yaml") if has_parallel_upload(workflow_file_path.read_text(encoding=_ConfConstGeneral.encoding_text), action_names_with_upload))
 
 
 def get_workflow_runs(

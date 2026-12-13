@@ -5,6 +5,7 @@ import pathlib
 import pytest
 
 import protoprimer
+from protoprimer.primer_kernel import _ConfConstGeneral
 
 # FT_03_31_63_70.environment_selection.md:
 _selector_file_path = pathlib.Path(protoprimer.__file__).parent.parent.parent.parent.parent / "src" / "proto_code" / "env_selector.py"
@@ -111,7 +112,7 @@ def test_none_when_host_env_dir_is_missing(tmp_path, version_info, platform):
 
 def test_none_when_host_env_dir_is_a_file(tmp_path):
     (tmp_path / "dst").mkdir()
-    (tmp_path / "dst" / "test_python_med_linux").write_text("")
+    (tmp_path / "dst" / "test_python_med_linux").write_text("", encoding=_ConfConstGeneral.encoding_text)
 
     assert _load_module().select_env_dir_rel_path_by_host((3, 11, 2), "linux", str(tmp_path)) is None
 
@@ -145,7 +146,7 @@ def test_lint_doc_cover_jobs_select_nothing(monkeypatch, github_job):
 
 def test_gconf_points_to_the_selector_file():
     gconf_file_path = _selector_file_path.parent.parent.parent / "gconf" / "proto_kernel.json"
-    env_selector_file_rel_path = json.loads(gconf_file_path.read_text())["env_selector_file_rel_path"]
+    env_selector_file_rel_path = json.loads(gconf_file_path.read_text(encoding=_ConfConstGeneral.encoding_text))["env_selector_file_rel_path"]
 
     assert (gconf_file_path.parent.parent / env_selector_file_rel_path).samefile(_selector_file_path)
     assert callable(_load_module().select_env_dir_rel_path)

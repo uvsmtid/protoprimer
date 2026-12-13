@@ -12,6 +12,7 @@ from local_test.integrated_helper import (
     test_pyproject_src_dir_rel_path,
 )
 from protoprimer.primer_kernel import (
+    _ConfConstGeneral,
     _ConfConstClient,
     _ConfConstInput,
     _ConfConstPrimer,
@@ -64,7 +65,7 @@ def test_failure_on_import(tmp_path: pathlib.Path):
         f"{non_existing_module}",
         f"{non_existing_function}",
     )
-    with open(entry_script_abs_path, "w") as f:
+    with open(entry_script_abs_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as f:
         f.write(entry_script_content)
     entry_script_abs_path.chmod(entry_script_abs_path.stat().st_mode | stat.S_IEXEC)
 

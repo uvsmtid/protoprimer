@@ -1,3 +1,6 @@
+import os
+from unittest.mock import patch
+
 from local_test.name_assertion import assert_test_module_name_embeds_str
 from protoprimer.primer_kernel import (
     _ConfConstGeneral,
@@ -79,3 +82,25 @@ def test_generate_entry_script_content_empty_main_func():
 
     assert f'proto_kernel.{_EntryFunc.func_boot_env.value}("{_ConfConstGeneral.default_proto_main}")' in generated_content
     assert "None" not in generated_content.split("if __name__", 1)[1]
+
+
+def test_generate_entry_script_content_renders_rel_path_with_slash():
+
+    # given:
+
+    native_rel_path = os.sep.join(["..", "dummy", "proto_kernel.py"])
+
+    # when:
+
+    with patch("os.path.relpath", return_value=native_rel_path):
+        generated_content = _generate_entry_script_content(
+            _EntryFunc.func_boot_env.value,
+            "/dummy/path/proto_kernel.py",
+            "/dummy/path/entry.py",
+            "my_module",
+            "my_func",
+        )
+
+    # then:
+
+    assert "../dummy/proto_kernel.py" in generated_content

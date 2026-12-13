@@ -4,6 +4,7 @@ import pytest
 
 from local_test.name_assertion import assert_test_module_name_embeds_str
 from protoprimer.primer_kernel import (
+    _ConfConstGeneral,
     _select_env_dir_rel_path,
     _SelectorFunc,
 )
@@ -21,7 +22,7 @@ def _write_selector(
 ) -> str:
     # The real `import` is used (it cannot read a fake file system):
     selector_file_path = tmp_path / "env_selector.py"
-    selector_file_path.write_text(code)
+    selector_file_path.write_text(code, encoding=_ConfConstGeneral.encoding_text)
     return str(selector_file_path)
 
 
