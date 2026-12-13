@@ -15,6 +15,7 @@ from local_test.invoke_condition_helper import get_repo_root_abs_path
 from local_test.name_assertion import (
     assert_test_module_name_embeds_another_module_name,
 )
+from protoprimer.primer_kernel import _ConfConstGeneral
 
 
 def test_relationship():
@@ -96,7 +97,7 @@ def test_custom_main_exit_code(is_ready, expected_exit_code):
 
 def write_file(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text)
+    path.write_text(text, encoding=_ConfConstGeneral.encoding_text)
 
 
 def test_find_uploading_workflow_names(tmp_path):

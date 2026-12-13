@@ -11,6 +11,7 @@ import pytest
 from local_test.case_condition import requires_max_python
 from local_test.griffe_helper import find_breaking_api_changes
 from local_test.name_assertion import assert_test_module_name_embeds_str
+from protoprimer.primer_kernel import _ConfConstGeneral
 
 old_source = """
 import enum
@@ -47,7 +48,7 @@ class EnumA(enum.Enum):
 def create_tree(root_dir_abs_path: pathlib.Path, source: str) -> pathlib.Path:
     package_dir_abs_path = root_dir_abs_path / "some_pkg"
     package_dir_abs_path.mkdir(parents=True)
-    (package_dir_abs_path / "__init__.py").write_text(source)
+    (package_dir_abs_path / "__init__.py").write_text(source, encoding=_ConfConstGeneral.encoding_text)
     return root_dir_abs_path
 
 

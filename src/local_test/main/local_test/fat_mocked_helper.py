@@ -115,7 +115,7 @@ def fat_mock_wrapper(
     ):
         # `pyfakefs` loads module code from the real file system: read the source from the fake one instead.
         proto_module = types.ModuleType(proto_module_name)
-        with open(proto_module_abs_path) as proto_module_file:
+        with open(proto_module_abs_path, encoding=_ConfConstGeneral.encoding_text) as proto_module_file:
             proto_module_source = proto_module_file.read()
         exec(compile(proto_module_source, proto_module_abs_path, "exec"), proto_module.__dict__)
         return proto_module

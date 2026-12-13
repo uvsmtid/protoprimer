@@ -6,6 +6,7 @@ import subprocess
 from local_contract_compatibility.mode_id import ModeId
 from local_contract_compatibility.old_tests_on_new_changes import resolve_commit_id
 from local_contract_compatibility.run_mode_tests import run_handoff_mode_tests
+from protoprimer.primer_kernel import _ConfConstGeneral
 
 
 def get_old_proto_kernel_rel_path() -> pathlib.Path:
@@ -33,7 +34,7 @@ def extract_old_proto_kernel(
         check=True,
     ).stdout
 
-    dest_file_abs_path.write_text(old_content)
+    dest_file_abs_path.write_text(old_content, encoding=_ConfConstGeneral.encoding_text)
     return dest_file_abs_path
 
 

@@ -27,7 +27,10 @@ from google.oauth2 import service_account
 from metaprimer.script_lib import (
     configure_script,
 )
-from protoprimer.primer_kernel import _EnvState
+from protoprimer.primer_kernel import (
+    _ConfConstGeneral,
+    _EnvState,
+)
 
 logger: logging.Logger = logging.getLogger()
 
@@ -238,7 +241,7 @@ def _submit_url_to_google(
             "url": page_url,
             "type": "URL_UPDATED",
         }
-    ).encode("utf-8")
+    ).encode(_ConfConstGeneral.encoding_text)
 
     req = urllib.request.Request(
         url=_indexing_api_endpoint,
@@ -252,14 +255,14 @@ def _submit_url_to_google(
 
     try:
         with urllib.request.urlopen(req) as response:
-            response_body = response.read().decode("utf-8")
+            response_body = response.read().decode(_ConfConstGeneral.encoding_text)
         return {
             "url": page_url,
             "status": response.status,
             "body": response_body,
         }
     except urllib.error.HTTPError as http_error:
-        error_body = http_error.read().decode("utf-8")
+        error_body = http_error.read().decode(_ConfConstGeneral.encoding_text)
         return {
             "url": page_url,
             "status": http_error.code,
@@ -309,22 +312,22 @@ def _submit_to_indexnow(
             "keyLocation": f"{base_url}{indexnow_key}.txt",
             "urlList": page_urls,
         }
-    ).encode("utf-8")
+    ).encode(_ConfConstGeneral.encoding_text)
 
     req = urllib.request.Request(
         url=_indexnow_endpoint,
         data=request_body,
-        headers={"Content-Type": "application/json; charset=utf-8"},
+        headers={"Content-Type": f"application/json; charset={_ConfConstGeneral.encoding_text}"},
         method="POST",
     )
 
     try:
         with urllib.request.urlopen(req) as response:
             response_status = response.status
-            response_body = response.read().decode("utf-8")
+            response_body = response.read().decode(_ConfConstGeneral.encoding_text)
     except urllib.error.HTTPError as http_error:
         response_status = http_error.code
-        response_body = http_error.read().decode("utf-8")
+        response_body = http_error.read().decode(_ConfConstGeneral.encoding_text)
 
     if response_status in _indexnow_success_statuses:
         logger.info(f"indexnow: submitted {len(page_urls)} URLs [{response_status}]")

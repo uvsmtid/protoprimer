@@ -10,6 +10,7 @@ from typing import Dict, Optional
 
 from local_contract_compatibility.mode_id import ModeId
 from local_contract_compatibility.run_mode_tests import run_handoff_mode_tests
+from protoprimer.primer_kernel import _ConfConstGeneral
 
 
 def generate_entry_script_content_via_old_wrap(
@@ -47,7 +48,7 @@ def generate_entry_script_content_via_old_wrap(
             wrap_args += ["-m", f"{module_name}:{func_name}"]
         subprocess.run(wrap_args, cwd=scratch_dir_name, check=True)
 
-        return scratch_entry_script_abs_path.read_text()
+        return scratch_entry_script_abs_path.read_text(encoding=_ConfConstGeneral.encoding_text)
 
 
 def run_old_entry_on_new_proto(

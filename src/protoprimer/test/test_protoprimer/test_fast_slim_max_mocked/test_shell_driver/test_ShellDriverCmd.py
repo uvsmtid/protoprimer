@@ -16,6 +16,7 @@ from local_test.case_condition import requires_windows
 from local_test.name_assertion import assert_test_module_name_embeds_str
 from protoprimer import primer_kernel
 from protoprimer.primer_kernel import (
+    _ConfConstGeneral,
     _get_shell_driver,
     _ShellDriverCmd,
     _ShellType,
@@ -110,7 +111,7 @@ def test_real_cmd_runs_command_with_spaces_in_path(tmp_path):
     venv = tmp_path / "my venv"
     scripts = venv / primer_kernel._ConfConstGeneral.name_venv_bin_dir
     scripts.mkdir(parents=True)
-    (scripts / "activate.bat").write_text("@set ACTIVATED=yes\r\n")
+    (scripts / "activate.bat").write_text("@set ACTIVATED=yes\r\n", encoding=_ConfConstGeneral.encoding_text)
     driver = _ShellDriverCmd(
         shell_abs_path=os.environ["COMSPEC"],
         shell_env_vars=os.environ.copy(),
@@ -122,7 +123,7 @@ def test_real_cmd_runs_command_with_spaces_in_path(tmp_path):
     exit_code = driver.run_shell(False, f'(if defined ACTIVATED echo yes> "{out}") && exit /b 3', str(venv))
     # then:
     assert exit_code == 3
-    assert out.read_text().strip() == "yes"
+    assert out.read_text(encoding=_ConfConstGeneral.encoding_text).strip() == "yes"
 
 
 def test_sigint_is_ignored_while_child_runs_and_restored_on_failure():
@@ -156,7 +157,7 @@ def test_real_cmd_loads_autorun_before_activation(tmp_path):
     venv = tmp_path / "venv"
     scripts = venv / primer_kernel._ConfConstGeneral.name_venv_bin_dir
     scripts.mkdir(parents=True)
-    (scripts / "activate.bat").write_text(f'@echo activate>> "{out}"\r\n')
+    (scripts / "activate.bat").write_text(f'@echo activate>> "{out}"\r\n', encoding=_ConfConstGeneral.encoding_text)
     key_path = r"Software\Microsoft\Command Processor"
     driver = _ShellDriverCmd(
         shell_abs_path=os.environ["COMSPEC"],
@@ -181,4 +182,4 @@ def test_real_cmd_loads_autorun_before_activation(tmp_path):
 
     # then:
     assert exit_code == 0
-    assert out.read_text().split() == ["autorun", "activate", "command"]
+    assert out.read_text(encoding=_ConfConstGeneral.encoding_text).split() == ["autorun", "activate", "command"]

@@ -12,13 +12,14 @@ from local_test.invoke_condition_helper import (
     get_repo_root_abs_path,
     not_covered,
 )
+from protoprimer.primer_kernel import _ConfConstGeneral
 
 _doc_rel_path = "doc/feature_topic/FT_64_09_03_66.invoke_condition.md"
 _test_dir_rel_path = "src/protoprimer/test/test_protoprimer/test_invoke_condition"
 
 
 def _read_doc_table() -> dict:
-    doc_text = (get_repo_root_abs_path() / _doc_rel_path).read_text()
+    doc_text = (get_repo_root_abs_path() / _doc_rel_path).read_text(encoding=_ConfConstGeneral.encoding_text)
     table = {}
     for table_match in re.finditer(r"(?m)^\| (\d+)\s*\| `([a-z_]+)`\s*\| ([A-Z]+)\s*\|$", doc_text):
         table[table_match.group(2)] = (int(table_match.group(1)), table_match.group(3))
@@ -31,7 +32,7 @@ def test_enum_matches_doc_table():
 
 
 def test_doc_status_matches_scenario_heading():
-    doc_text = (get_repo_root_abs_path() / _doc_rel_path).read_text()
+    doc_text = (get_repo_root_abs_path() / _doc_rel_path).read_text(encoding=_ConfConstGeneral.encoding_text)
     for title, (_, status) in _read_doc_table().items():
         assert f"### {status}: `{title}`" in doc_text
 

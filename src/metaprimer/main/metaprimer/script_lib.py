@@ -5,6 +5,7 @@ import os
 import sys
 
 from protoprimer.primer_kernel import (
+    _ConfConstGeneral,
     _ConfLeap,
     _DefaultFileLogFormatter,
     _DefaultStderrLogFormatter,
@@ -41,7 +42,7 @@ def configure_file_log_handler(
         os.path.dirname(file_path),
         exist_ok=True,
     )
-    log_handler = logging.FileHandler(file_path)
+    log_handler = logging.FileHandler(file_path, encoding=_ConfConstGeneral.encoding_text)
     log_handler.setFormatter(_DefaultFileLogFormatter())
     log_handler.setLevel(log_level)
     logger.addHandler(log_handler)

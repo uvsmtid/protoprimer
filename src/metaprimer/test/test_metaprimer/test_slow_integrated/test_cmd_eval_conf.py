@@ -18,6 +18,7 @@ from local_test.integrated_helper import (
 from metaprimer import cmd_eval_conf
 from metaprimer.cmd_eval_conf import custom_main
 from protoprimer.primer_kernel import (
+    _ConfConstGeneral,
     _ConfConstClient,
     _ConfConstInput,
     _ConfConstPrimer,
@@ -84,7 +85,7 @@ def test_eval_conf_returns_derived_config(tmp_path: pathlib.Path):
         f"{cmd_eval_conf.__name__}",
         f"{custom_main.__name__}",
     )
-    with open(eval_conf_script_abs_path, "w") as f:
+    with open(eval_conf_script_abs_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as f:
         f.write(eval_conf_script_content)
     eval_conf_script_abs_path.chmod(eval_conf_script_abs_path.stat().st_mode | stat.S_IEXEC)
 
@@ -101,7 +102,7 @@ def test_eval_conf_returns_derived_config(tmp_path: pathlib.Path):
     # Save to a local module:
     module_name = f"derived_config_{tmp_path.name}"
     module_file = tmp_path / f"{module_name}.py"
-    module_file.write_text(clean_output)
+    module_file.write_text(clean_output, encoding=_ConfConstGeneral.encoding_text)
 
     # Load it dynamically:
     derived_config_module = _import_proto_module(module_name, str(module_file))

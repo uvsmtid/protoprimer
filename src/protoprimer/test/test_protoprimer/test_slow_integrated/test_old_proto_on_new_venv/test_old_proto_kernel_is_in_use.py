@@ -10,6 +10,7 @@ import subprocess
 
 from local_contract_compatibility.old_proto_on_new_venv import get_old_proto_kernel_rel_path
 from local_test.integrated_helper import create_plain_proto_kernel
+from protoprimer.primer_kernel import _ConfConstGeneral
 
 
 def test_plain_proto_kernel_is_the_committed_one_of_commit_name(
@@ -34,4 +35,4 @@ def test_plain_proto_kernel_is_the_committed_one_of_commit_name(
 
     # then:
 
-    assert proto_kernel_abs_path.read_text() == committed_content
+    assert proto_kernel_abs_path.read_text(encoding=_ConfConstGeneral.encoding_text) == committed_content

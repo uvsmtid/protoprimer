@@ -16,6 +16,7 @@ from local_test.coverage_conf import (
 )
 from local_test.invoke_condition_helper import get_repo_root_abs_path
 from local_test.name_assertion import assert_test_module_name_embeds_another_module_name
+from protoprimer.primer_kernel import _ConfConstGeneral
 
 
 def test_relationship():
@@ -28,7 +29,7 @@ def test_read_source_dir_rel_paths(tmp_path):
 
     rcfile_abs_path = get_rcfile_abs_path(tmp_path)
     rcfile_abs_path.parent.mkdir()
-    rcfile_abs_path.write_text("[run]\n# comment\nsource =\n    src/a/main/\n    src/b/main\n\nbranch = true\n")
+    rcfile_abs_path.write_text("[run]\n# comment\nsource =\n    src/a/main/\n    src/b/main\n\nbranch = true\n", encoding=_ConfConstGeneral.encoding_text)
 
     # then:
 
@@ -65,14 +66,15 @@ def make_hook_run(tmp_path, monkeypatch):
     data_dir = tmp_path / "data"
     data_dir.mkdir()
     rcfile = tmp_path / "rc.ini"
-    rcfile.write_text("[run]\nparallel = true\n")
+    rcfile.write_text("[run]\nparallel = true\n", encoding=_ConfConstGeneral.encoding_text)
     data_file = data_dir / ".coverage"
     (hook_dir / "sitecustomize.py").write_text(
         get_coverage_hook_script(
             config_file=str(rcfile),
             source_dir_paths=[str(source_dir)],
             data_file=str(data_file),
-        )
+        ),
+        encoding=_ConfConstGeneral.encoding_text,
     )
     monkeypatch.setenv("PYTHONPATH", os.pathsep.join([str(hook_dir), str(source_dir)]))
     return source_dir, data_file
@@ -99,7 +101,7 @@ def test_hook_measures_a_process(tmp_path, monkeypatch):
     # given:
 
     source_dir, data_file = make_hook_run(tmp_path, monkeypatch)
-    (source_dir / "mod_a.py").write_text("def f():\n    return 1\n")
+    (source_dir / "mod_a.py").write_text("def f():\n    return 1\n", encoding=_ConfConstGeneral.encoding_text)
 
     # when:
 
@@ -115,8 +117,8 @@ def test_hook_saves_data_before_exec(tmp_path, monkeypatch):
     # given: the first process is replaced by the second one (`exec` runs no exit handlers)
 
     source_dir, data_file = make_hook_run(tmp_path, monkeypatch)
-    (source_dir / "mod_a.py").write_text("def f():\n    return 1\n")
-    (source_dir / "mod_b.py").write_text("def g():\n    return 2\n")
+    (source_dir / "mod_a.py").write_text("def f():\n    return 1\n", encoding=_ConfConstGeneral.encoding_text)
+    (source_dir / "mod_b.py").write_text("def g():\n    return 2\n", encoding=_ConfConstGeneral.encoding_text)
 
     # when:
 
@@ -141,7 +143,7 @@ def test_hook_ignores_code_outside_of_source(tmp_path, monkeypatch):
     source_dir, data_file = make_hook_run(tmp_path, monkeypatch)
     other_dir = tmp_path / "other"
     other_dir.mkdir()
-    (other_dir / "mod_other.py").write_text("def f():\n    return 1\n")
+    (other_dir / "mod_other.py").write_text("def f():\n    return 1\n", encoding=_ConfConstGeneral.encoding_text)
     monkeypatch.setenv("PYTHONPATH", os.pathsep.join([os.environ["PYTHONPATH"], str(other_dir)]))
 
     # when:
@@ -166,11 +168,11 @@ def test_installed_coverage_hook_installs_and_removes(stdlib_dir):
 
     hook_file = stdlib_dir / "sitecustomize.py"
     pyc_file = stdlib_dir / "__pycache__" / "sitecustomize.cpython-315.pyc"
-    pyc_file.write_text("")
+    pyc_file.write_text("", encoding=_ConfConstGeneral.encoding_text)
 
     with installed_coverage_hook(get_repo_root_abs_path()) as is_installed:
         assert is_installed is True
-        assert "coverage.Coverage(" in hook_file.read_text()
+        assert "coverage.Coverage(" in hook_file.read_text(encoding=_ConfConstGeneral.encoding_text)
 
     assert not hook_file.exists()
     assert not pyc_file.exists()
@@ -188,12 +190,12 @@ def test_installed_coverage_hook_removes_on_failure(stdlib_dir):
 def test_installed_coverage_hook_does_not_overwrite_existing(stdlib_dir):
 
     hook_file = stdlib_dir / "sitecustomize.py"
-    hook_file.write_text("existing")
+    hook_file.write_text("existing", encoding=_ConfConstGeneral.encoding_text)
 
     with installed_coverage_hook(get_repo_root_abs_path()) as is_installed:
         assert is_installed is False
 
-    assert hook_file.read_text() == "existing"
+    assert hook_file.read_text(encoding=_ConfConstGeneral.encoding_text) == "existing"
 
 
 def test_installed_coverage_hook_skips_unwritable_dir(tmp_path, monkeypatch):
@@ -212,7 +214,7 @@ def test_installed_coverage_hook_installs_into_stdlib_of_other_python(stdlib_dir
     other_stdlib_dir = tmp_path / "other_stdlib"
     other_stdlib_dir.mkdir()
     other_python = tmp_path / "other_python"
-    other_python.write_text(f"#!{sys.executable}\nprint({str(other_stdlib_dir)!r})\n")
+    other_python.write_text(f"#!{sys.executable}\nprint({str(other_stdlib_dir)!r})\n", encoding=_ConfConstGeneral.encoding_text)
     other_python.chmod(0o755)
 
     # when:

@@ -22,6 +22,7 @@ from local_test.integrated_helper import (
 )
 from local_test.name_assertion import assert_test_module_name_embeds_str
 from protoprimer.primer_kernel import (
+    _ConfConstGeneral,
     _ConfConstClient,
     _ConfConstInput,
     _ConfConstPrimer,
@@ -61,7 +62,7 @@ def create_conf_file(
         conf_file_abs_path = conf_env_dir_abs_path / _ConfConstClient.default_file_basename_leap_env
     else:
         raise AssertionError(f"[{conf_leap}] has no config file")
-    return json.loads(conf_file_abs_path.read_text())
+    return json.loads(conf_file_abs_path.read_text(encoding=_ConfConstGeneral.encoding_text))
 
 
 @requires_max_python

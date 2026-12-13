@@ -14,7 +14,10 @@ import sys
 import tempfile
 
 from metaprimer.script_lib import configure_script
-from protoprimer.primer_kernel import _EnvState
+from protoprimer.primer_kernel import (
+    _ConfConstGeneral,
+    _EnvState,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -134,7 +137,7 @@ def build_commands(
     shell_snippet_png_abs_path: str,
     preview_png_abs_path: str,
 ) -> list[list[str]]:
-    with open(shell_snippet_svg_abs_path) as shell_snippet_svg_file:
+    with open(shell_snippet_svg_abs_path, encoding=_ConfConstGeneral.encoding_text) as shell_snippet_svg_file:
         shell_snippet_svg_width_px = parse_svg_width(shell_snippet_svg_file.read())
 
     # Rasterize the shell snippet directly at the target width (no bitmap upscaling):

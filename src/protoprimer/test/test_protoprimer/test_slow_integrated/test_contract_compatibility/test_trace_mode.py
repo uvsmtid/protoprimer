@@ -15,6 +15,7 @@ from local_test.integrated_helper import (
 )
 from local_test.name_assertion import assert_test_module_name_embeds_str
 from protoprimer.primer_kernel import (
+    _ConfConstGeneral,
     _EntryFunc,
     EnvVar,
     _StateStride,
@@ -51,7 +52,7 @@ def test_trace_mode_boot_env(tmp_path: Path):
     # when:
     # boot with trace propagating across all python restarts via `PROTOPRIMER_TRACE_EXECUTION`
 
-    with stdout_log_path.open("w") as stdout_f, stderr_log_path.open("w") as stderr_f:
+    with stdout_log_path.open("w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as stdout_f, stderr_log_path.open("w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as stderr_f:
         subprocess.run(
             [
                 sys.executable,
@@ -68,8 +69,8 @@ def test_trace_mode_boot_env(tmp_path: Path):
             stderr=stderr_f,
         )
 
-    stderr_lines = stderr_log_path.read_text().splitlines()
-    stdout_lines = stdout_log_path.read_text().splitlines()
+    stderr_lines = stderr_log_path.read_text(encoding=_ConfConstGeneral.encoding_text).splitlines()
+    stdout_lines = stdout_log_path.read_text(encoding=_ConfConstGeneral.encoding_text).splitlines()
 
     # then:
     # every `_StateStride` name appears in `stderr` log context
@@ -123,7 +124,7 @@ def test_trace_mode_start_app(tmp_path: Path):
         f"{cmd_start_app_example.custom_start_app_main.__name__}",
         {},
     )
-    with open(start_app_script_abs_path, "w") as f:
+    with open(start_app_script_abs_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as f:
         f.write(start_app_script_content)
     start_app_script_abs_path.chmod(start_app_script_abs_path.stat().st_mode | stat.S_IEXEC)
 
@@ -136,7 +137,7 @@ def test_trace_mode_start_app(tmp_path: Path):
     # when:
     # `start_app` with trace propagating across the single `python` restart
 
-    with stdout_log_path.open("w") as stdout_f, stderr_log_path.open("w") as stderr_f:
+    with stdout_log_path.open("w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as stdout_f, stderr_log_path.open("w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as stderr_f:
         subprocess.run(
             [
                 sys.executable,
@@ -151,8 +152,8 @@ def test_trace_mode_start_app(tmp_path: Path):
             stderr=stderr_f,
         )
 
-    stderr_lines = stderr_log_path.read_text().splitlines()
-    stdout_lines = stdout_log_path.read_text().splitlines()
+    stderr_lines = stderr_log_path.read_text(encoding=_ConfConstGeneral.encoding_text).splitlines()
+    stdout_lines = stdout_log_path.read_text(encoding=_ConfConstGeneral.encoding_text).splitlines()
 
     # then:
     # `custom_start_app_main` ran successfully despite trace mode
