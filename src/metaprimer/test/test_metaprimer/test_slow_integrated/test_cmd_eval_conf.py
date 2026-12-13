@@ -27,6 +27,11 @@ from protoprimer.primer_kernel import (
     _import_proto_module,
     _generate_entry_script_content,
 )
+from local_test.case_condition import requires_posix
+
+# FT_06_21_47_71.windows_support.md:
+# The repo scripts are run directly (there is no shebang on Windows).
+pytestmark = requires_posix
 
 
 def test_eval_conf_returns_derived_config(tmp_path: pathlib.Path):

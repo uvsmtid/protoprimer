@@ -7,6 +7,11 @@ from local_test.integrated_helper import (
     create_plain_proto_kernel,
     switch_to_ref_root_abs_path,
 )
+from local_test.case_condition import requires_posix
+
+# FT_06_21_47_71.windows_support.md:
+# The repo scripts are run directly (there is no shebang on Windows).
+pytestmark = requires_posix
 
 
 def test_help(tmp_path: pathlib.Path):

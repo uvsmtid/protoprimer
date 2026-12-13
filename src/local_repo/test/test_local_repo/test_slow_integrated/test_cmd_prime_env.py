@@ -26,6 +26,11 @@ from protoprimer.primer_kernel import (
     _EntryFunc,
     _generate_entry_script_content,
 )
+from local_test.case_condition import requires_posix
+
+# FT_06_21_47_71.windows_support.md:
+# The repo scripts are run directly (there is no shebang on Windows).
+pytestmark = requires_posix
 
 
 @pytest.mark.skipif(git_is_not_available(), reason="git command is not available")

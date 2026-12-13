@@ -18,6 +18,7 @@ from protoprimer.primer_kernel import (
     _ExecOperation,
     _SyntaxArg,
     _generate_entry_script_content,
+    _get_target_platform,
 )
 
 
@@ -57,8 +58,10 @@ def _wrap_and_assert(
 
     assert entry_script_abs_path.is_file()
 
-    entry_script_stat = os.stat(entry_script_abs_path)
-    assert entry_script_stat.st_mode & stat.S_IXUSR
+    # FT_06_21_47_71.windows_support.md:
+    # Windows has no execute permission bit.
+    if _get_target_platform().is_posix():
+        assert os.stat(entry_script_abs_path).st_mode & stat.S_IXUSR
 
     expected_content = _generate_entry_script_content(
         entry_func.value,
@@ -114,8 +117,10 @@ def test_wrap_boot_env_without_main_func(tmp_path: pathlib.Path):
 
     assert entry_script_abs_path.is_file()
 
-    entry_script_stat = os.stat(entry_script_abs_path)
-    assert entry_script_stat.st_mode & stat.S_IXUSR
+    # FT_06_21_47_71.windows_support.md:
+    # Windows has no execute permission bit.
+    if _get_target_platform().is_posix():
+        assert os.stat(entry_script_abs_path).st_mode & stat.S_IXUSR
 
     expected_content = _generate_entry_script_content(
         _EntryFunc.func_boot_env.value,

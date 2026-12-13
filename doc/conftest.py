@@ -3,6 +3,8 @@ import subprocess
 from sybil import Sybil
 from sybil.parsers.myst import CodeBlockParser, PythonCodeBlockParser, SkipParser
 
+from protoprimer.primer_kernel import _ConfConstGeneral
+
 
 def evaluate_shell(code_example):
     """
@@ -62,7 +64,7 @@ def pytest_collection_modifyitems(items):
     items[:] = [next(ordered_items) if item.path.name in TUTORIAL_PAGES else item for item in items]
 
 
-pytest_collect_file = Sybil(
+_sybil_collect_file = Sybil(
     parsers=[
         PythonCodeBlockParser(),
         CodeBlockParser(language="shell", evaluator=evaluate_shell),
@@ -72,3 +74,11 @@ pytest_collect_file = Sybil(
     setup=load_shared_namespace,
     teardown=save_shared_namespace,
 ).pytest()
+
+
+def pytest_collect_file(file_path, parent):
+    # FT_06_21_47_71.windows_support.md:
+    # The tutorials document the POSIX workflow.
+    if _ConfConstGeneral.is_os_windows:
+        return None
+    return _sybil_collect_file(file_path, parent)

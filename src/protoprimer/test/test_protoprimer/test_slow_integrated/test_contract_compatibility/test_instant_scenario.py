@@ -6,6 +6,7 @@ import os
 import subprocess
 from pathlib import Path
 
+from local_test.script_helper import script_args
 from local_test.case_condition import requires_max_python
 from local_test.fat_mocked_helper import (
     assert_editable_install,
@@ -111,11 +112,13 @@ def test_instant_scenario_start_presents_clean_argv(tmp_path: Path):
     # when:
 
     sub_proc = subprocess.run(
-        [
-            str(proto_kernel_abs_path),
-            _ExecOperation.op_start.value,
-            "local_doc.cmd_echo_app:custom_echo_app_main",
-        ],
+        script_args(
+            [
+                str(proto_kernel_abs_path),
+                _ExecOperation.op_start.value,
+                "local_doc.cmd_echo_app:custom_echo_app_main",
+            ]
+        ),
         capture_output=True,
         text=True,
         check=True,
@@ -149,14 +152,16 @@ def test_instant_scenario_start_propagates_target_args_after_double_dash(tmp_pat
     # when:
 
     sub_proc = subprocess.run(
-        [
-            str(proto_kernel_abs_path),
-            _ExecOperation.op_start.value,
-            "local_doc.cmd_echo_app:custom_echo_app_main",
-            _SyntaxArg.arg_double_dash,
-            "foo",
-            "bar",
-        ],
+        script_args(
+            [
+                str(proto_kernel_abs_path),
+                _ExecOperation.op_start.value,
+                "local_doc.cmd_echo_app:custom_echo_app_main",
+                _SyntaxArg.arg_double_dash,
+                "foo",
+                "bar",
+            ]
+        ),
         capture_output=True,
         text=True,
         check=True,
@@ -198,16 +203,18 @@ def test_instant_scenario_start_recurses_through_proto_main(tmp_path: Path):
     # one level of `_proto_main` recursion, one target arg:
 
     sub_proc_1 = subprocess.run(
-        [
-            str(proto_kernel_abs_path),
-            _ExecOperation.op_start.value,
-            _proto_main,
-            _SyntaxArg.arg_double_dash,
-            _ExecOperation.op_start.value,
-            echo_app,
-            _SyntaxArg.arg_double_dash,
-            "qwer",
-        ],
+        script_args(
+            [
+                str(proto_kernel_abs_path),
+                _ExecOperation.op_start.value,
+                _proto_main,
+                _SyntaxArg.arg_double_dash,
+                _ExecOperation.op_start.value,
+                echo_app,
+                _SyntaxArg.arg_double_dash,
+                "qwer",
+            ]
+        ),
         capture_output=True,
         text=True,
         check=True,
@@ -218,17 +225,19 @@ def test_instant_scenario_start_recurses_through_proto_main(tmp_path: Path):
     # one level of `_proto_main` recursion, two target args:
 
     sub_proc_2 = subprocess.run(
-        [
-            str(proto_kernel_abs_path),
-            _ExecOperation.op_start.value,
-            _proto_main,
-            _SyntaxArg.arg_double_dash,
-            _ExecOperation.op_start.value,
-            echo_app,
-            _SyntaxArg.arg_double_dash,
-            "qwer",
-            "asdf",
-        ],
+        script_args(
+            [
+                str(proto_kernel_abs_path),
+                _ExecOperation.op_start.value,
+                _proto_main,
+                _SyntaxArg.arg_double_dash,
+                _ExecOperation.op_start.value,
+                echo_app,
+                _SyntaxArg.arg_double_dash,
+                "qwer",
+                "asdf",
+            ]
+        ),
         capture_output=True,
         text=True,
         check=True,
@@ -239,21 +248,23 @@ def test_instant_scenario_start_recurses_through_proto_main(tmp_path: Path):
     # two levels of `_proto_main` recursion, three target args:
 
     sub_proc_3 = subprocess.run(
-        [
-            str(proto_kernel_abs_path),
-            _ExecOperation.op_start.value,
-            _proto_main,
-            _SyntaxArg.arg_double_dash,
-            _ExecOperation.op_start.value,
-            _proto_main,
-            _SyntaxArg.arg_double_dash,
-            _ExecOperation.op_start.value,
-            echo_app,
-            _SyntaxArg.arg_double_dash,
-            "qwer",
-            "asdf",
-            "zxcv",
-        ],
+        script_args(
+            [
+                str(proto_kernel_abs_path),
+                _ExecOperation.op_start.value,
+                _proto_main,
+                _SyntaxArg.arg_double_dash,
+                _ExecOperation.op_start.value,
+                _proto_main,
+                _SyntaxArg.arg_double_dash,
+                _ExecOperation.op_start.value,
+                echo_app,
+                _SyntaxArg.arg_double_dash,
+                "qwer",
+                "asdf",
+                "zxcv",
+            ]
+        ),
         capture_output=True,
         text=True,
         check=True,

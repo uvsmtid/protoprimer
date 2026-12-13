@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 import pytest
 
+from local_test.case_condition import requires_posix
 from local_test.name_assertion import assert_test_module_name_embeds_str
 from protoprimer.primer_kernel import (
     _get_shell_driver,
@@ -10,6 +11,10 @@ from protoprimer.primer_kernel import (
     _ShellDriverZsh,
     _ShellType,
 )
+
+# FT_06_21_47_71.windows_support.md:
+# The POSIX shell drivers are not used on Windows (`cmd` is).
+pytestmark = requires_posix
 
 
 def test_relationship():

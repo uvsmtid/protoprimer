@@ -2,6 +2,7 @@ import re
 import subprocess
 from pathlib import Path
 
+from local_test.script_helper import script_args
 from local_test.integrated_helper import (
     create_max_leaps_shape,
 )
@@ -53,11 +54,13 @@ def test_subprocess_error(tmp_path: Path):
     # when:
 
     result = subprocess.run(
-        [
-            str(proto_kernel_abs_path),
-            _SyntaxArg.arg_v,
-            _SyntaxArg.arg_v,
-        ],
+        script_args(
+            [
+                str(proto_kernel_abs_path),
+                _SyntaxArg.arg_v,
+                _SyntaxArg.arg_v,
+            ]
+        ),
         capture_output=True,
         text=True,
     )
