@@ -29,3 +29,18 @@ def test_get_path_to_base_python():
         _ConfConstGeneral.name_python_executable,
     )
     assert actual_path == expected_path
+
+
+def test_current_executable_basename_is_preferred_when_it_exists(tmp_path):
+    # given: there is no plain `python` (e.g. `homebrew`), only a versioned one:
+    base_python_dir = tmp_path / _ConfConstGeneral.file_rel_path_base_python_bin
+    base_python_dir.mkdir(parents=True, exist_ok=True)
+    versioned_python_path = base_python_dir / "python3.15"
+    versioned_python_path.write_text("", encoding="utf-8")
+
+    # when:
+    with patch("sys.base_prefix", str(tmp_path)), patch("sys.executable", str(tmp_path / "venv" / "python3.15")):
+        actual_path = _get_path_to_base_python()
+
+    # then:
+    assert actual_path == str(versioned_python_path)

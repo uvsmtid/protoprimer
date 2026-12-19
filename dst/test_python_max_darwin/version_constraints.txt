@@ -64,7 +64,7 @@ pytest==9.2.0
 pytest-mock==3.17.0
 python-dateutil==4.0.0
 python-discovery==1.9.6
-pyyaml==6.0.3
+pyyaml==6.0.4
 requests==2.34.2
 rich==15.0.0
 rich-argparse==1.8.0

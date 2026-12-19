@@ -118,6 +118,7 @@ class InvokeCondition(enum.Enum):
     host_offline_or_proxied = 38
     host_not_posix = 39
     shell_unsupported = 40
+    py_conda_base = 41
 
     @property
     def test_file_basename(self) -> str:
@@ -126,7 +127,7 @@ class InvokeCondition(enum.Enum):
 
 # Scenarios which have no `test_invoke_condition_NN.py` yet (with the reason):
 not_covered: dict[InvokeCondition, str] = {
-    InvokeCondition.py_shims_and_wrappers: "needs a version manager (`pyenv`, `asdf`, ...) installed in the image; the hypothesis is not confirmed yet",
+    InvokeCondition.py_conda_base: "needs `conda` in the image; the hypothesis is not confirmed yet",
     InvokeCondition.pkg_version_skew: "covered by the contract compatibility modes `old_proto_on_new_venv` and `old_entry_on_new_proto` (FT_78_72_23_04.backward_compatibility.md)",
     InvokeCondition.env_foreign_python_vars: "not decided how to reproduce: `PYTHONHOME` breaks the first `python` before `protoprimer` starts",
     InvokeCondition.invoke_nested_other_repo: "needs two repos with their own `venv`-s in one container (not implemented yet)",

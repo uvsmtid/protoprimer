@@ -161,6 +161,13 @@ def fat_mock_wrapper(
                 side_effect=mock_get_python_version_by_current,
             )
         )
+        exit_stack.enter_context(
+            patch(
+                f"{protoprimer.primer_kernel.__name__}._resolve_python_file_abs_path",
+                # The fake `python` paths cannot be executed:
+                side_effect=lambda python_abs_path: python_abs_path,
+            )
+        )
         exit_stack.enter_context(patch("shutil.move"))
         exit_stack.enter_context(patch.dict(os.environ, mock_env, clear=False))
         try:
