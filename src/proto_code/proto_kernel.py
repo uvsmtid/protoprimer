@@ -43,7 +43,7 @@ import typing
 ########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 # The release process ensures that content in this file matches the version below while tagging the release commit
 # (otherwise, if the file comes from a different commit, the version is irrelevant):
-__version__ = "0.15.1.dev1"
+__version__ = "0.15.1"
 
 _logger: logging.Logger = logging.getLogger()
 
@@ -6785,7 +6785,35 @@ def _probe_python_file_abs_path(
 
     if selected_python_file_abs_path is None:
         selected_python_file_abs_path = _search_python_file_abs_path_by_basename(state_required_python_version_inited)
-    return selected_python_file_abs_path
+
+    if selected_python_file_abs_path is None:
+        return None
+    return _resolve_python_file_abs_path(selected_python_file_abs_path)
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
+def _resolve_python_file_abs_path(python_abs_path: str) -> str:
+    """
+    Return the file of the interpreter which actually runs when `python_abs_path` is executed.
+
+    FT_72_45_12_06.python_executable.md
+    """
+    cmd_output: str = subprocess.check_output(
+        [
+            python_abs_path,
+            # The path may be outside the locale encoding:
+            "-X",
+            "utf8",
+            "-c",
+            "import sys; print(sys.prefix != sys.base_prefix); print(sys.executable)",
+        ],
+        encoding=_ConfConstGeneral.encoding_text,
+    )
+    is_venv_text, _, reported_abs_path = cmd_output.strip().partition(_ConfConstGeneral.text_eol)
+    reported_abs_path = reported_abs_path or python_abs_path
+    if is_venv_text == str(True):
+        # Following the symlink of a `venv` `python` would hide the `venv` from the validation of the selected one:
+        return reported_abs_path
+    return os.path.realpath(reported_abs_path)
 ########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 
 def _log_python_context(log_level: int = logging.INFO):

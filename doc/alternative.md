@@ -25,6 +25,8 @@ seo_title: "protoprimer vs: uv, pyenv, mise, direnv - comparison"
 
     *   `pyenv`
 
+    *   `conda`
+
     *   ...
 
 *   dev-env managers:
@@ -51,7 +53,7 @@ seo_title: "protoprimer vs: uv, pyenv, mise, direnv - comparison"
 
     *   ...
 
-**But** all of the above have to be **pre-installed**!
+**But** all of the above tools have to be **pre-installed**!
 
 The question is:
 > Who bootstraps the bootstrappers?
@@ -75,6 +77,12 @@ The question is:
     pip install -r requirements.txt
     ```
 
+*   **Run** custom post-`venv` bootstrap steps (if any):
+
+    ```shell
+    ./post_venv_bootstrap
+    ```
+
 *   **Ensure** the correct `venv` is activated to run:
 
     ```shell
@@ -89,15 +97,18 @@ What can possibly go wrong when doing it manually?
 
 ## Falling forward to `protoprimer`
 
-Automating away manuals helps.
+Automating away any manual steps delights users.
 
 Using `shell` is an obvious but limiting option:
 > [Why not `shell`?][doc_background_why_not_shell]
 
-Instead, `protoprimer` collapses the **stack** into one committed script that
-requires nothing but a **wild** `python` executable in `PATH`
-to bootstrap the **required** `python` per repo clone,
-along with **all** the version-pinned tools
-for custom steps to complete the process reliably.
+Instead, `protoprimer`:
+
+*   keeps the blast radius of changes contained within the repo clone
+*   collapses the **stack** into one committed script
+*   requires nothing but a **wild** `python` executable in `PATH`
+*   bootstraps the **required** `python`
+*   pins versions of **all** the tools
+*   invokes custom steps in a reliable and isolated environment
 
 [doc_background_why_not_shell]: background_why_not_shell.md
