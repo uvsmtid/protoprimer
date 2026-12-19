@@ -109,8 +109,8 @@ requires_max_python = pytest.mark.skipif(
 )
 
 
-# TODO_50_98_96_87.support_windows.md:
-# Tests which verify behavior of the platform they run on (they are skipped on any other platform):
+# FT_06_21_47_71.windows_support.md:
+# tests of behavior specific to one platform are skipped on the others
 requires_posix = pytest.mark.skipif(
     not _get_target_platform().is_posix(),
     reason="The test is only enabled on POSIX platforms (see `_TargetPlatform`).",

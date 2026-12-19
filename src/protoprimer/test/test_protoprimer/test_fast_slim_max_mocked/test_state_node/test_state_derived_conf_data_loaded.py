@@ -13,14 +13,14 @@ def test_relationship():
     assert_test_module_name_embeds_str(_EnvState.state_derived_conf_data_loaded.name)
 
 
-def test_factory_is_app_node_depends_on_exec_operation_before_symlink():
+def test_factory_is_app_node_depends_on_exec_operation_before_pointer():
     # given:
     env_ctx = _ContextBuilder().entry_func(_EntryFunc.func_boot_env).is_app(True).build_context()
 
     # when:
     state_node = _Factory_state_derived_conf_data_loaded(env_ctx).create_state_node()
 
-    # then: the exec operation selects the `Node` of the symlink state
+    # then: the exec operation selects the `Node` of the pointer state
     assert type(state_node) is _Node_state_derived_conf_data_loaded_is_app
     parent_states = state_node.get_parent_states()
     assert _EnvState.state_input_exec_operation_loaded.name in parent_states

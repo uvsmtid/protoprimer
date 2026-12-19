@@ -43,7 +43,7 @@ import typing
 
 # The release process ensures that content in this file matches the version below while tagging the release commit
 # (otherwise, if the file comes from a different commit, the version is irrelevant):
-__version__ = "0.15.1"
+__version__ = "0.15.2.dev0"
 
 _logger: logging.Logger = logging.getLogger()
 
@@ -1328,7 +1328,7 @@ class _ShellDriverCmd(_ShellDriverBase):
     There is no init file: user settings are whatever `cmd.exe` loads by default (`AutoRun` registry value;
     `/D` is not passed), and `venv` is activated via `Scripts\\activate.bat` right after that.
 
-    See TODO_50_98_96_87.support_windows.md
+    See FT_06_21_47_71.windows_support.md
     """
 
     def get_type(self) -> _ShellType:
@@ -1441,6 +1441,9 @@ class _ConfConstGeneral:
     # Text files are UTF-8 with LF on every platform (the defaults depend on the platform):
     encoding_text = "utf-8"
 
+    # Value of `python -X` which makes a child `python` use `encoding_text` for its text I/O (e.g. `sys.executable` path):
+    python_x_option_utf8_mode = "utf8"
+
     text_eol = "\n"
 
     # Concept name of the FT_90_65_67_62.proto_code.md:
@@ -1480,7 +1483,8 @@ class _ConfConstGeneral:
     # but unused (evaluated dynamically via the bootstrap process):
     input_based = None
 
-    # TODO: TODO_50_98_96_87.support_windows.md:
+    # FT_06_21_47_71.windows_support.md:
+    # one seam decides the platform (tests patch it)
     is_os_windows = _get_target_platform() == _TargetPlatform.platform_windows
 
     name_windows_executable_ext = ".exe"
@@ -1509,8 +1513,8 @@ class _ConfConstGeneral:
         name_uv_executable,
     )
 
-    # TODO: TODO_50_98_96_87.support_windows.md:
-    #       Unlike a `venv`, a plain Windows `python` install has no `Scripts` dir for the interpreter itself:
+    # FT_06_21_47_71.windows_support.md:
+    # a plain (non-`venv`) Windows `python` has no `Scripts` dir for the interpreter
     file_rel_path_base_python_bin = "" if is_os_windows else file_rel_path_venv_bin
 
     log_section_delimiter = "=" * 5
@@ -1602,7 +1606,6 @@ class _ConfConstClient:
     common_env_name = "common_env"
 
     # FT_03_31_63_70.environment_selection.md
-    # TODO: Is this used? If the pointer path is not specified, the env conf dir becomes ref root dir:
     default_dir_rel_path_leap_env_pointer_name: str = os.path.join(_ConfDst.dst_local.value)
 
     # FT_59_95_81_63.tree_shape.md / max leaps shape
@@ -2916,7 +2919,7 @@ class _Node_state_stride_py_arbitrary_reached_is_app(_AbstractCachingStateNode[_
                 _ConfConstGeneral.file_rel_path_venv_bin,
             )
             PATH_parts: list[str] = orig_PATH_value.split(os.pathsep)
-            cleaned_path_parts = [p for p in PATH_parts if p != venv_bin_abs_path]
+            cleaned_path_parts = [p for p in PATH_parts if not _is_same_path_text(p, venv_bin_abs_path)]
             cleaned_env[_ConfConstInput.ext_env_var_PATH] = os.pathsep.join(cleaned_path_parts)
 
         path_to_curr_python = _get_path_to_curr_python()
@@ -4437,7 +4440,7 @@ class _Node_state_stride_py_required_reached_prepare_venv(_AbstractCachingStateN
             state_local_venv_dir_abs_path_inited,
         ), f"Current `python` [{path_to_curr_python}] must be outside of the `venv` [{state_local_venv_dir_abs_path_inited}]."
 
-        if path_to_curr_python != state_selected_python_file_abs_path_inited:
+        if not _is_same_path_text(path_to_curr_python, state_selected_python_file_abs_path_inited):
             assert self.env_ctx.get_stride().value <= _StateStride.stride_py_arbitrary.value
             return _switch_python(
                 curr_python_path=path_to_curr_python,
@@ -6302,8 +6305,8 @@ def _switch_python(
     sys.stdout.flush()
 
     if _ConfConstGeneral.is_os_windows:
-        # TODO: TODO_50_98_96_87.support_windows.md:
-        #       Windows has no real `exec()`:
+        # FT_06_21_47_71.windows_support.md:
+        # no real `exec()` on Windows: run a child and exit with its code
         completed_process = subprocess.run(
             exec_argv,
             env=required_environ,
@@ -6342,6 +6345,15 @@ def _get_file_name_timestamp():
 
 def _get_default_start_id():
     return f"{_get_file_name_timestamp()}.{os.getpid()}"
+
+
+def _is_same_path_text(
+    one_path: str,
+    other_path: str,
+) -> bool:
+    # FT_06_21_47_71.windows_support.md:
+    # text comparison of paths ignores case and slash kind on Windows
+    return os.path.normcase(one_path) == os.path.normcase(other_path)
 
 
 def _is_sub_path(
@@ -6745,7 +6757,8 @@ def _search_python_file_abs_path_by_basename(required_version: tuple[int, int, i
     for python_basename in python_basenames:
         _logger.debug(f"trying `python_basename` [{python_basename}]")
 
-        # On Windows, versioned basenames do not exist (falls back to `python`): TODO_50_98_96_87.support_windows.md
+        # FT_06_21_47_71.windows_support.md:
+        # no versioned basenames on Windows (falls back to `python`)
         # noinspection PyDeprecation
         python_abs_path = shutil.which(python_basename)
 
@@ -6802,7 +6815,7 @@ def _resolve_python_file_abs_path(python_abs_path: str) -> str:
             python_abs_path,
             # The path may be outside the locale encoding:
             "-X",
-            "utf8",
+            _ConfConstGeneral.python_x_option_utf8_mode,
             "-c",
             "import sys; print(sys.prefix != sys.base_prefix); print(sys.executable)",
         ],

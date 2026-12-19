@@ -58,12 +58,12 @@ def test_EnvState_parent_order() -> None:
 
 
 # noinspection PyPep8Naming
-def test_EnvState_exec_operation_precedes_symlink_in_parents() -> None:
+def test_EnvState_exec_operation_precedes_pointer_in_parents() -> None:
     """
     The `Node` for `state_local_conf_dir_abs_path_inited` is selected by a factory
     which reads `env_ctx._exec_operation` (set by `state_input_exec_operation_loaded`).
 
-    The order is ensured by the DAG: every state depending on the symlink state
+    The order is ensured by the DAG: every state depending on the pointer state
     must also depend on the exec operation state and have it earlier in its parents.
     """
 

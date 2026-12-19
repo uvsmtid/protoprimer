@@ -39,7 +39,7 @@ def test_pointer_can_be_nested():
     assert result == os.path.join(_ref_root, "conf", "env")
 
 
-def test_none_when_symlink_is_not_configured():
+def test_none_when_pointer_is_not_configured():
     # when:
     result = _compose_local_conf_pointer_abs_path(_ref_root, {})
 
