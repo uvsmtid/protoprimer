@@ -26,10 +26,12 @@ def test_relationship():
     )
 
 
+# The probe for `venv`/`ensurepip` modules succeeds:
+@patch(f"{primer_kernel.__name__}.subprocess.run", return_value=subprocess.CompletedProcess([], 0))
 @patch(f"{primer_kernel.__name__}.os.path.exists")
 @patch(f"{primer_kernel.__name__}.subprocess.check_output")
 @patch(f"{primer_kernel.__name__}.subprocess.check_call")
-def test_create_venv_when_constraints_file_does_not_exist(mock_check_call, mock_check_output, mock_exists):
+def test_create_venv_when_constraints_file_does_not_exist(mock_check_call, mock_check_output, mock_exists, _mock_run):
 
     # given:
 
@@ -92,10 +94,12 @@ def test_create_venv_when_constraints_file_does_not_exist(mock_check_call, mock_
     )
 
 
+# The probe for `venv`/`ensurepip` modules succeeds:
+@patch(f"{primer_kernel.__name__}.subprocess.run", return_value=subprocess.CompletedProcess([], 0))
 @patch(f"{primer_kernel.__name__}.os.path.exists")
 @patch(f"{primer_kernel.__name__}.subprocess.check_output")
 @patch(f"{primer_kernel.__name__}.subprocess.check_call")
-def test_create_venv_when_constraints_file_exists(mock_check_call, mock_check_output, mock_exists):
+def test_create_venv_when_constraints_file_exists(mock_check_call, mock_check_output, mock_exists, _mock_run):
 
     # given:
 
@@ -160,6 +164,30 @@ def test_create_venv_when_constraints_file_exists(mock_check_call, mock_check_ou
     )
 
 
+@patch(f"{primer_kernel.__name__}.subprocess.check_call")
+@patch(f"{primer_kernel.__name__}.subprocess.run", return_value=subprocess.CompletedProcess([], 1))
+def test_create_venv_fails_when_python_has_no_venv_module(mock_run, mock_check_call):
+
+    # given:
+
+    install_driver = _VenvDriverPip(
+        required_python_version=test_python_version,
+        selected_python_file_abs_path="/tmp/python",
+        state_local_venv_dir_abs_path_inited="/tmp/test_venv",
+        enforce_version_match=False,
+    )
+
+    # when:
+
+    with pytest.raises(AssertionError) as exc_info:
+        install_driver.create_venv("/tmp/test_venv", "/tmp/constraints.txt")
+
+    # then:
+
+    assert "cannot import `venv` and `ensurepip` modules" in str(exc_info.value)
+    mock_check_call.assert_not_called()
+
+
 @patch(f"{primer_kernel.__name__}.subprocess.check_output")
 def test_list_installed_pkg_names_strips_versions(mock_check_output):
 
@@ -218,10 +246,12 @@ def test_list_installed_pkg_names_ignores_blank_lines(mock_check_output):
     assert result == ["pip", "setuptools"]
 
 
+# The probe for `venv`/`ensurepip` modules succeeds:
+@patch(f"{primer_kernel.__name__}.subprocess.run", return_value=subprocess.CompletedProcess([], 0))
 @patch(f"{primer_kernel.__name__}.os.path.exists")
 @patch(f"{primer_kernel.__name__}.subprocess.check_output")
 @patch(f"{primer_kernel.__name__}.subprocess.check_call")
-def test_create_venv_upgrades_all_seeded_packages(mock_check_call, mock_check_output, mock_exists):
+def test_create_venv_upgrades_all_seeded_packages(mock_check_call, mock_check_output, mock_exists, _mock_run):
     """
     Verify that whatever packages pip list returns are passed to the upgrade command,
     not a hardcoded list.

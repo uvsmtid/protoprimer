@@ -9,6 +9,7 @@ from unittest.mock import (
 import pytest
 
 from local_test.name_assertion import assert_test_module_name_embeds_str
+from protoprimer import primer_kernel
 from protoprimer.primer_kernel import (
     EnvVar,
     _ConfConstGeneral,
@@ -112,6 +113,35 @@ def test_switch_python_trace_execution(
             EnvVar.var_PROTOPRIMER_PROTO_KERNEL.value: proto_kernel_abs_file_path,
         },
     )
+
+
+@patch.dict(
+    f"{os.__name__}.environ",
+    {EnvVar.var_PROTOPRIMER_TRACE_EXECUTION.value: "garbage"},
+    clear=True,
+)
+@patch.object(sys, "argv", ["/path/to/script.py", "--some-arg"])
+@patch.object(_ConfConstGeneral, "is_os_windows", False)
+@patch(f"{primer_kernel.__name__}._logger")
+@patch(f"{os.__name__}.execve")
+def test_switch_python_warns_on_invalid_trace_execution(
+    mock_execve: MagicMock,
+    mock_logger: MagicMock,
+):
+    # when:
+    _switch_python(
+        "/usr/bin/python",
+        _StateStride.stride_py_required,
+        "/usr/bin/python3.9",
+        "test_start_id",
+        "/path/to/proto_kernel.py",
+    )
+
+    # then: tracing is not enabled, but the user is told why:
+    assert "trace" not in mock_execve.call_args[1]["argv"]
+    mock_logger.warning.assert_called_once()
+    assert EnvVar.var_PROTOPRIMER_TRACE_EXECUTION.value in mock_logger.warning.call_args[0][0]
+    assert "garbage" in mock_logger.warning.call_args[0][0]
 
 
 @patch.dict(f"{os.__name__}.environ", {}, clear=True)

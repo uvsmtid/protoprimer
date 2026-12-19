@@ -81,7 +81,7 @@ class InvokeCondition(enum.Enum):
     py_too_old_for_kernel = 1
     py_old_not_required = 2
     py_new_not_required = 3
-    py_required_not_found = 4
+    py_not_in_path = 4
     py_selector_fails = 5
     py_basename_wrong_version = 6
     py_shims_and_wrappers = 7
@@ -104,7 +104,7 @@ class InvokeCondition(enum.Enum):
     first_process_not_isolated = 24
     env_foreign_python_vars = 25
     env_foreign_tool_vars = 26
-    state_var_invalid_value = 27
+    input_var_invalid_value = 27
     state_var_stale_leaked = 28
     state_var_mismatch_reality = 29
     state_var_proto_kernel_wrong = 30

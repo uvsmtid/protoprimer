@@ -43,7 +43,7 @@ import typing
 
 # The release process ensures that content in this file matches the version below while tagging the release commit
 # (otherwise, if the file comes from a different commit, the version is irrelevant):
-__version__ = "0.15.2.dev0"
+__version__ = "0.15.2"
 
 _logger: logging.Logger = logging.getLogger()
 
@@ -817,6 +817,18 @@ class _VenvDriverPip(_VenvDriverBase):
                 self.selected_python_file_abs_path,
                 self.required_python_version,
             )
+
+        # Some distros ship `python` without `venv`/`ensurepip` (e.g. Debian/Ubuntu need `python3-venv`):
+        venv_module_probe = subprocess.run(
+            [
+                self.selected_python_file_abs_path,
+                "-c",
+                "import venv, ensurepip",
+            ],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        assert venv_module_probe.returncode == 0, f"`python` [{self.selected_python_file_abs_path}] cannot import `venv` and `ensurepip` modules: install the package which provides them (e.g. `python3-venv` on Debian/Ubuntu)."
 
         subprocess.check_call(
             [
@@ -3134,6 +3146,8 @@ class _Node_state_primer_conf_file_abs_path_inited(_AbstractCachingStateNode[str
         candidate_basenames = []
         conf_basename_from_env = os.environ.get(EnvVar.var_PROTOPRIMER_CONF_BASENAME.value, None)
         if conf_basename_from_env is not None:
+            if not os.path.exists(os.path.join(proto_kernel_dir_abs_path, conf_basename_from_env)):
+                _logger.warning(f"`{EnvVar.var_PROTOPRIMER_CONF_BASENAME.value}` value [{conf_basename_from_env}] is not found in [{proto_kernel_dir_abs_path}]")
             candidate_basenames.append(conf_basename_from_env)
 
         candidate_basenames.extend(
@@ -3947,6 +3961,8 @@ class _Node_state_selected_python_file_abs_path_inited(_AbstractCachingStateNode
             required_python_version,
         )
 
+        assert state_selected_python_file_abs_path_inited is not None, f"No `python` found for required version [{state_required_python_version_inited}]:" f" selector [{state_python_selector_file_abs_path_inited}] gave none," f" basenames {_get_python_basenames(required_python_version)} are not in `{_ConfConstInput.ext_env_var_PATH}` [{os.environ.get(_ConfConstInput.ext_env_var_PATH, None)}]." f" Install `python`, set `{ConfField.field_python_selector_file_rel_path.value}`, or add `python` to `{_ConfConstInput.ext_env_var_PATH}`."
+
         return state_selected_python_file_abs_path_inited
 
 
@@ -4148,6 +4164,7 @@ class _Node_state_venv_driver_inited(_AbstractOverriddenFieldCachingStateNode[Ve
                 )
             ]
         else:
+            assert venv_driver_name in VenvDriverType.__members__, f"`{EnvVar.var_PROTOPRIMER_VENV_DRIVER.value}` value [{venv_driver_name}] is not supported, allowed values: {[x.name for x in VenvDriverType]}"
             state_venv_driver_inited = VenvDriverType[venv_driver_name]
 
         if (
@@ -6279,7 +6296,10 @@ def _switch_python(
         "-I",
     ]
     # FT_41_45_81_49.trace_mode.md:
-    if os.environ.get(EnvVar.var_PROTOPRIMER_TRACE_EXECUTION.value, "").lower() == "true":
+    trace_execution_value: str = os.environ.get(EnvVar.var_PROTOPRIMER_TRACE_EXECUTION.value, "")
+    if trace_execution_value != "" and trace_execution_value.lower() not in ("true", "false"):
+        _logger.warning(f"`{EnvVar.var_PROTOPRIMER_TRACE_EXECUTION.value}` value [{trace_execution_value}] is ignored: use `true` or `false`")
+    if trace_execution_value.lower() == "true":
         exec_argv.extend(
             [
                 "-m",
@@ -6733,6 +6753,20 @@ def _select_env_dir_rel_path(
     return selected_env_dir_rel_path
 
 
+def _get_python_basenames(required_version: tuple[int, int, int]) -> list[str]:
+    (
+        ver_x,
+        ver_y,
+        ver_z,
+    ) = required_version
+    return [
+        f"python{ver_x}.{ver_y}.{ver_z}",
+        f"python{ver_x}.{ver_y}",
+        f"python{ver_x}",
+        f"python",
+    ]
+
+
 def _search_python_file_abs_path_by_basename(required_version: tuple[int, int, int]) -> str | None:
     """
     Use `required_version` tuple formatted as (X, Y, Z) to try each basename (in that order):
@@ -6743,18 +6777,7 @@ def _search_python_file_abs_path_by_basename(required_version: tuple[int, int, i
     Return the abs path of the first basename found in `PATH` (e.g. via `shutil.which(...)`).
     The which also succeeds when invoked with the `--version` option.
     """
-    (
-        ver_x,
-        ver_y,
-        ver_z,
-    ) = required_version
-    python_basenames = [
-        f"python{ver_x}.{ver_y}.{ver_z}",
-        f"python{ver_x}.{ver_y}",
-        f"python{ver_x}",
-        f"python",
-    ]
-    for python_basename in python_basenames:
+    for python_basename in _get_python_basenames(required_version):
         _logger.debug(f"trying `python_basename` [{python_basename}]")
 
         # FT_06_21_47_71.windows_support.md:
