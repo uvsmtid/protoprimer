@@ -67,14 +67,14 @@ def test_success(
     assert state_local_conf_file_abs_path_inited == expected_path
 
 
-def test_factory_is_app_node_depends_on_exec_operation_before_symlink():
+def test_factory_is_app_node_depends_on_exec_operation_before_pointer():
     # given:
     env_ctx = _ContextBuilder().entry_func(_EntryFunc.func_boot_env).is_app(True).build_context()
 
     # when:
     state_node = _Factory_state_local_conf_file_abs_path_inited(env_ctx).create_state_node()
 
-    # then: the exec operation selects the `Node` of the symlink state
+    # then: the exec operation selects the `Node` of the pointer state
     assert type(state_node) is _Node_state_local_conf_file_abs_path_inited_is_app
     assert state_node.get_parent_states() == [
         _EnvState.state_input_exec_operation_loaded.name,

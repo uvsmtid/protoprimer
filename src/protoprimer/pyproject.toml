@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "protoprimer"
-version = "0.15.1"
+version = "0.15.2.dev0"
 
 authors = [
     { name = "uvsmtid", email = "uvsmtid@gmail.com" },
@@ -94,8 +94,7 @@ classifiers = [
     "Operating System :: OS Independent",
     "Operating System :: POSIX :: Linux",
     "Operating System :: MacOS",
-    # TODO: TODO_50_98_96_87.support_windows.md:
-    # "Operating System :: Microsoft :: Windows",
+    "Operating System :: Microsoft :: Windows",
     "Natural Language :: English",
     "Environment :: Console",
 ]
@@ -119,7 +118,7 @@ Documentation = "https://protoprimer.readthedocs.io"
 
 [tool.local_contract_compatibility]
 baseline_commit_names = [
-    "HEAD",
+    "protoprimer-v0.15.1.final",
 ]
 
 [tool.setuptools.packages.find]

@@ -132,7 +132,7 @@ not_covered: dict[InvokeCondition, str] = {
     InvokeCondition.env_foreign_python_vars: "not decided how to reproduce: `PYTHONHOME` breaks the first `python` before `protoprimer` starts",
     InvokeCondition.invoke_nested_other_repo: "needs two repos with their own `venv`-s in one container (not implemented yet)",
     InvokeCondition.invoke_concurrent: "the race is timing-dependent (a test was flaky): needs a deterministic reproduction",
-    InvokeCondition.host_not_posix: "containers are Linux: needs a Windows host (TODO_50_98_96_87.support_windows.md)",
+    InvokeCondition.host_not_posix: "containers are Linux: needs a Windows host (FT_06_21_47_71.windows_support.md)",
 }
 
 

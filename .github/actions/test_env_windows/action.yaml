@@ -1,5 +1,5 @@
 name: "test_env_windows"
-description: "Bootstrap the env of `dst/test_python_{level}_windows` (with dependency cache) and run selected portable tests (shared by `test_py_*_windows` workflows)"
+description: "Bootstrap the env of `dst/test_python_{level}_windows` (with dependency cache) and run `pytest` (shared by `test_py_*_windows` workflows)"
 # Unlike `test_env_posix`, steps are `pwsh` (PowerShell) and Windows-specific.
 # Composite steps run inside the calling job: `GITHUB_JOB` (used by the env selector) is the caller's job id.
 # The repo must be checked out before using this action (`uses: ./.github/actions/test_env_windows`).
@@ -39,8 +39,8 @@ runs:
                     ~\AppData\Local\pip\Cache
                 key: deps-${{ runner.os }}-${{ hashFiles(format('dst/test_python_{0}_{1}/version_constraints.txt', inputs.level, inputs.platform)) }}
 
-        # TODO: TODO_50_98_96_87.support_windows.md: "Entry script" (Option A):
-        # entry scripts are started via `python` explicitly on Windows (no shebang, no executable bit).
+        # FT_06_21_47_71.windows_support.md:
+        # entry scripts are started via `python` (no shebang, no executable bit)
         -   run: |
                 python ${{ github.workspace }}/prime -vvv
                 python ${{ github.workspace }}/cmd/prime_env -vvv
@@ -68,11 +68,9 @@ runs:
                 }
             shell: pwsh
 
-        # TODO: TODO_50_98_96_87.support_windows.md: "Test suite hardcodes POSIX path separators ...":
-        # replace `portable_tests.txt` (the list of tests which run here) with a plain `pytest`.
-        -   name: run selected portable tests
+        -   name: run tests
             run: |
-                python ${{ github.workspace }}/cmd/report_coverage --subprocesses --tests_file "${{ github.action_path }}/portable_tests.txt" --lcov_file "${{ github.workspace }}/coverage.lcov"
+                python ${{ github.workspace }}/cmd/report_coverage --subprocesses --all_tests --lcov_file "${{ github.workspace }}/coverage.lcov"
             shell: pwsh
             env:
                 # `python` before 3.10 ignores it; `conftest.py` turns the warning into an error:

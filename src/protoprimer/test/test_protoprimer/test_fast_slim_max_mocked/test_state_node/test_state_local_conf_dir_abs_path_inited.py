@@ -523,7 +523,7 @@ class ThisTestClass(BasePyfakefsTestClass):
 
                 result = self.env_ctx.eval_state(_EnvState.state_local_conf_dir_abs_path_inited.name)
 
-                # the default is only a fallback - the persisted value wins and the link is untouched:
+                # the default is only a fallback - the persisted value wins and the pointer is untouched:
                 self.assertEqual(result, os.path.join(_mock_client_dir, "persisted_dir"))
                 self.assertEqual(self._read_pointer_text(pointer_abs_path), "persisted_dir")
 
@@ -561,7 +561,7 @@ class ThisTestClass(BasePyfakefsTestClass):
     @patch(f"{primer_kernel.__name__}.{_Node_state_client_conf_file_data_loaded.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Node_state_ref_root_dir_abs_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
     @patch(f"{primer_kernel.__name__}.{_Factory_state_selected_env_dir_rel_path_inited.__name__}.{_NodeFactory.create_state_node.__name__}")
-    def test_nothing_selected_nothing_persisted_no_default_uses_global_conf_dir_without_link(
+    def test_nothing_selected_nothing_persisted_no_default_uses_global_conf_dir_without_pointer(
         self,
         mock_selected,
         mock_ref_root,

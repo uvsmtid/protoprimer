@@ -43,7 +43,7 @@ import typing
 ########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 # The release process ensures that content in this file matches the version below while tagging the release commit
 # (otherwise, if the file comes from a different commit, the version is irrelevant):
-__version__ = "0.15.1"
+__version__ = "0.15.2.dev0"
 
 _logger: logging.Logger = logging.getLogger()
 
@@ -1328,7 +1328,7 @@ class _ShellDriverCmd(_ShellDriverBase):
     There is no init file: user settings are whatever `cmd.exe` loads by default (`AutoRun` registry value;
     `/D` is not passed), and `venv` is activated via `Scripts\\activate.bat` right after that.
 
-    See TODO_50_98_96_87.support_windows.md
+    See FT_06_21_47_71.windows_support.md
     """
 
     def get_type(self) -> _ShellType:
@@ -1441,14 +1441,17 @@ class _ConfConstGeneral:
     # Text files are UTF-8 with LF on every platform (the defaults depend on the platform):
     encoding_text = "utf-8"
 
+    # Value of `python -X` which makes a child `python` use `encoding_text` for its text I/O (e.g. `sys.executable` path):
+    python_x_option_utf8_mode = "utf8"
+
     text_eol = "\n"
 
     # Concept name of the FT_90_65_67_62.proto_code.md:
     name_proto_code = "proto_code"
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     # The main module of the `protoprimer` package (this file):
     name_primer_kernel_module = "primer_kernel"
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     # The default name of for the client own copy of `name_primer_kernel_module` module.
     # It is a different name from `name_primer_kernel_module` to avoid name clash.
     default_proto_kernel_module = "proto_kernel"
@@ -1467,9 +1470,9 @@ class _ConfConstGeneral:
     name_uv_package = "uv"
 
     curr_dir_rel_path = "."
-
-    module_func_separator = ":"
 ########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+    module_func_separator = ":"
+
     # FT_21_75_54_18.instant_scenario.md:
     # If `--main_func` is this (empty), run `_proto_main`.
     default_proto_main = ""
@@ -1480,18 +1483,19 @@ class _ConfConstGeneral:
     # but unused (evaluated dynamically via the bootstrap process):
     input_based = None
 
-    # TODO: TODO_50_98_96_87.support_windows.md:
+    # FT_06_21_47_71.windows_support.md:
+    # one seam decides the platform (tests patch it)
     is_os_windows = _get_target_platform() == _TargetPlatform.platform_windows
 
     name_windows_executable_ext = ".exe"
     name_windows_script_ext = ".bat"
 
     name_venv_bin_dir = "Scripts" if is_os_windows else "bin"
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     name_python_executable = f"python{name_windows_executable_ext}" if is_os_windows else "python"
     name_activate_script = f"activate{name_windows_script_ext}" if is_os_windows else "activate"
     name_uv_executable = f"uv{name_windows_executable_ext}" if is_os_windows else "uv"
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     file_rel_path_venv_bin = os.path.join(name_venv_bin_dir)
 
     file_rel_path_venv_python = os.path.join(
@@ -1508,11 +1512,11 @@ class _ConfConstGeneral:
         file_rel_path_venv_bin,
         name_uv_executable,
     )
-
-    # TODO: TODO_50_98_96_87.support_windows.md:
-    #       Unlike a `venv`, a plain Windows `python` install has no `Scripts` dir for the interpreter itself:
-    file_rel_path_base_python_bin = "" if is_os_windows else file_rel_path_venv_bin
 ########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+    # FT_06_21_47_71.windows_support.md:
+    # a plain (non-`venv`) Windows `python` has no `Scripts` dir for the interpreter
+    file_rel_path_base_python_bin = "" if is_os_windows else file_rel_path_venv_bin
+
     log_section_delimiter = "=" * 5
 
     min_lines_between_generated_boilerplate = 20
@@ -1531,14 +1535,14 @@ class _ConfConstGeneral:
 ################################################################################
 """
     )
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     # FT_56_85_65_41.generated_boilerplate.md
     func_get_proto_kernel_generated_boilerplate_multiple_body = lambda module_obj: (
         f"""
 ########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 """
     )
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     # FT_56_85_65_41.generated_boilerplate.md
     # UC_71_59_90_97.generated_entry_script.md
     entry_script_boilerplate_begin_marker = "# <<< BEGIN: FT_56_85_65_41.generated_boilerplate"
@@ -1555,12 +1559,12 @@ class _ConfConstInput:
     """
     Constants for FT_89_41_35_82.conf_leap.md / leap_input
     """
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     file_abs_path_script = _ConfConstGeneral.input_based
     dir_abs_path_current = _ConfConstGeneral.input_based
 
     default_proto_conf_dir_rel_path: str = f"{_ConfConstGeneral.name_proto_code}"
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     conf_file_ext = "json"
 
     # Next FT_89_41_35_82.conf_leap.md: `_ConfLeap.leap_primer`:
@@ -1579,10 +1583,10 @@ class _ConfConstPrimer:
     """
     Constants for FT_89_41_35_82.conf_leap.md / leap_primer
     """
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     # TODO: TODO_32_41_01_30.review_default_client_conf_file_rel_path.md: the kernel no longer uses it as the default (it is `ref_root`).
     default_client_conf_dir_rel_path: str = f"{_ConfDst.dst_global.value}"
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     # Next FT_89_41_35_82.conf_leap.md: `_ConfLeap.leap_client`:
     default_file_basename_leap_client: str = _ConfConstInput.default_file_basename_conf_primer
 
@@ -1600,11 +1604,10 @@ class _ConfConstClient:
     """
 
     common_env_name = "common_env"
-
-    # FT_03_31_63_70.environment_selection.md
-    # TODO: Is this used? If the pointer path is not specified, the env conf dir becomes ref root dir:
-    default_dir_rel_path_leap_env_pointer_name: str = os.path.join(_ConfDst.dst_local.value)
 ########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+    # FT_03_31_63_70.environment_selection.md
+    default_dir_rel_path_leap_env_pointer_name: str = os.path.join(_ConfDst.dst_local.value)
+
     # FT_59_95_81_63.tree_shape.md / max leaps shape
     default_default_env_dir_rel_path: str = os.path.join(
         # TODO: TODO_79_50_81_23.use_constant_for_dst_dir_name.md:
@@ -1622,13 +1625,13 @@ class _ConfConstClient:
     )
 
     default_pyproject_toml_basename = "pyproject.toml"
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 
 class _ConfConstEnv:
     """
     Constants for FT_89_41_35_82.conf_leap.md / leap_env
     """
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     default_dir_rel_path_venv = str(_TopDir.dir_venv.value)
 
     default_dir_rel_path_log = str(_TopDir.dir_log.value)
@@ -1644,7 +1647,7 @@ class _ConfConstEnv:
     default_venv_driver = VenvDriverType.venv_uv.name
 
     default_version_constraints_file_basename = "constraints.txt"
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     default_project_descriptors = [
         {
             ConfField.field_build_root_dir_rel_path.value: ".",
@@ -1652,7 +1655,7 @@ class _ConfConstEnv:
             ConfField.field_install_group.value: None,
         },
     ]
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     default_install_specs = []
 
     # FT_84_11_73_28.supported_python_versions.md:
@@ -1672,13 +1675,13 @@ class _CustomArgumentParser(argparse.ArgumentParser):
         for action in self._actions:
             if isinstance(action, argparse._HelpAction):
                 action.help = "Show this help message and exit."
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     def error(
         self,
         message,
     ):
         raise ValueError(message)
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
 
 def _parse_main_func(
     main_func: str,
@@ -2916,7 +2919,7 @@ class _Node_state_stride_py_arbitrary_reached_is_app(_AbstractCachingStateNode[_
                 _ConfConstGeneral.file_rel_path_venv_bin,
             )
             PATH_parts: list[str] = orig_PATH_value.split(os.pathsep)
-            cleaned_path_parts = [p for p in PATH_parts if p != venv_bin_abs_path]
+            cleaned_path_parts = [p for p in PATH_parts if not _is_same_path_text(p, venv_bin_abs_path)]
             cleaned_env[_ConfConstInput.ext_env_var_PATH] = os.pathsep.join(cleaned_path_parts)
 
         path_to_curr_python = _get_path_to_curr_python()
@@ -4437,7 +4440,7 @@ class _Node_state_stride_py_required_reached_prepare_venv(_AbstractCachingStateN
             state_local_venv_dir_abs_path_inited,
         ), f"Current `python` [{path_to_curr_python}] must be outside of the `venv` [{state_local_venv_dir_abs_path_inited}]."
 
-        if path_to_curr_python != state_selected_python_file_abs_path_inited:
+        if not _is_same_path_text(path_to_curr_python, state_selected_python_file_abs_path_inited):
             assert self.env_ctx.get_stride().value <= _StateStride.stride_py_arbitrary.value
             return _switch_python(
                 curr_python_path=path_to_curr_python,
@@ -6302,8 +6305,8 @@ def _switch_python(
     sys.stdout.flush()
 
     if _ConfConstGeneral.is_os_windows:
-        # TODO: TODO_50_98_96_87.support_windows.md:
-        #       Windows has no real `exec()`:
+        # FT_06_21_47_71.windows_support.md:
+        # no real `exec()` on Windows: run a child and exit with its code
         completed_process = subprocess.run(
             exec_argv,
             env=required_environ,
@@ -6344,6 +6347,15 @@ def _get_default_start_id():
     return f"{_get_file_name_timestamp()}.{os.getpid()}"
 
 
+def _is_same_path_text(
+    one_path: str,
+    other_path: str,
+) -> bool:
+    # FT_06_21_47_71.windows_support.md:
+    # text comparison of paths ignores case and slash kind on Windows
+    return os.path.normcase(one_path) == os.path.normcase(other_path)
+
+
 def _is_sub_path(
     abs_sub_path: str,
     abs_base_base: str,
@@ -6356,7 +6368,7 @@ def _is_sub_path(
         return True
     except ValueError:
         return False
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 
 def _rel_path(
     target_any_path: str,
@@ -6366,7 +6378,7 @@ def _rel_path(
     `PurePath` compares `str` paths (without looking at the filesystem or resolving symlinks).
     """
     return str(pathlib.PurePath(target_any_path).relative_to(pathlib.PurePath(source_any_path)))
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
 
 def _is_same_file(
     l_abs_path: str,
@@ -6377,7 +6389,7 @@ def _is_same_file(
 
 def _get_path_to_curr_python() -> str:
     return sys.executable
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 
 def _get_path_to_base_python() -> str:
 
@@ -6394,14 +6406,14 @@ def _get_path_to_base_python() -> str:
     )
     if os.path.exists(path_to_next_python):
         return path_to_next_python
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
     path_to_next_python = os.path.join(
         sys.base_prefix,
         _ConfConstGeneral.file_rel_path_base_python_bin,
         _ConfConstGeneral.name_python_executable,
     )
     return path_to_next_python
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 
 def _get_script_command_line():
     return _get_shell_command_line(sys.argv)
@@ -6415,7 +6427,7 @@ def _get_shell_command_line(arg_list: list[str]):
 def _read_json_file(file_path: str) -> dict:
     with open(file_path, "r", encoding=_ConfConstGeneral.encoding_text) as file_obj:
         return json.load(file_obj)
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
 
 def _write_json_file(
     file_path: str,
@@ -6428,7 +6440,7 @@ def _write_json_file(
             indent=4,
         )
         file_obj.write("\n")
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 
 def _read_text_file(file_path: str) -> str:
     with open(file_path, "r", encoding=_ConfConstGeneral.encoding_text) as file_obj:
@@ -6441,7 +6453,7 @@ def _write_text_file(
 ) -> None:
     with open(file_path, "w", encoding=_ConfConstGeneral.encoding_text, newline=_ConfConstGeneral.text_eol) as file_obj:
         file_obj.write(file_data)
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
 
 def _is_blank_line(line: str) -> bool:
     stripped = line.strip()
@@ -6460,7 +6472,7 @@ def _replace_single_header_in_empty_lines(
     boilerplate_height = len(boilerplate_lines)
     output_lines = input_lines[:1] + boilerplate_lines + input_lines[1 + boilerplate_height :]
     return "\n".join(output_lines) + "\n"
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
 
 def _replace_multiple_body_in_empty_lines(
     input_text: str,
@@ -6745,7 +6757,8 @@ def _search_python_file_abs_path_by_basename(required_version: tuple[int, int, i
     for python_basename in python_basenames:
         _logger.debug(f"trying `python_basename` [{python_basename}]")
 ########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
-        # On Windows, versioned basenames do not exist (falls back to `python`): TODO_50_98_96_87.support_windows.md
+        # FT_06_21_47_71.windows_support.md:
+        # no versioned basenames on Windows (falls back to `python`)
         # noinspection PyDeprecation
         python_abs_path = shutil.which(python_basename)
 
@@ -6764,8 +6777,8 @@ def _search_python_file_abs_path_by_basename(required_version: tuple[int, int, i
                 _logger.warning(f"`python_abs_path` [{python_abs_path}] failed without returning its version")
                 continue
     return None
-
 ########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
 def _probe_python_file_abs_path(
     state_python_selector_file_abs_path_inited: str | None,
     state_required_python_version_inited: tuple[int, int, int],
@@ -6785,11 +6798,11 @@ def _probe_python_file_abs_path(
 
     if selected_python_file_abs_path is None:
         selected_python_file_abs_path = _search_python_file_abs_path_by_basename(state_required_python_version_inited)
-
+########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
     if selected_python_file_abs_path is None:
         return None
     return _resolve_python_file_abs_path(selected_python_file_abs_path)
-########### !!!!! GENERATED CONTENT - ANY CHANGES WILL BE LOST !!!!! ###########
+
 
 def _resolve_python_file_abs_path(python_abs_path: str) -> str:
     """
@@ -6802,7 +6815,7 @@ def _resolve_python_file_abs_path(python_abs_path: str) -> str:
             python_abs_path,
             # The path may be outside the locale encoding:
             "-X",
-            "utf8",
+            _ConfConstGeneral.python_x_option_utf8_mode,
             "-c",
             "import sys; print(sys.prefix != sys.base_prefix); print(sys.executable)",
         ],
